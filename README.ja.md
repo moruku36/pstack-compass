@@ -26,13 +26,45 @@ JS
 
 `evaluateChecklist(args)` は入力を検査し、ツールの `details` と同じオブジェクト（`stage`、`items`、`gaps`、`kind`、`next`、`action`、`notice`）を同期的に返します。不正な入力には `Error` を投げます。単体モジュールはエージェント設定を参照せず、ツールの利用権限も与えません。OpenClaw側のアダプターが、ツールを提供するときと実行するときの両方でエージェントIDを確認します。
 
+## CLI・MCP · v0.4.0（リポジトリからのみ利用可能）
+
+Node.js 24以上で、リポジトリのルートから実行します。CLIとMCPサーバーは **v0.3.0** のプラグインと同じ判定処理を使います。プラグインの配布物には含まれず、グローバルインストールも不要です。OpenClawのエージェント設定は適用されません。起動してもプラグインは有効になりません。
+
+~~~sh
+export PATH="$PWD/bin:$PATH"
+pstack-compass --version
+pstack-compass --help
+pstack-compass check --stage prepr --language ja
+node bin/pstack-compass check --stage design --language en --json
+printf '%s\n' '{"stage":"prepr","language":"en","checks":{"tests":"pass"},"detail":{"proof":"fail"}}' | pstack-compass check --stdin --json
+~~~
+
+`check` は入力を待たずにチェックリストを表示します。既定は日本語で、英語には `--language en` を指定します。`--stdin` を指定した場合だけ標準入力を読みます。JSONオブジェクトを1つ渡して入力を閉じてください。工程や言語のフラグは併用せず、`stage`、`language`、`checks`、必要ならPR提出前の `detail` をJSONに含めます。どちらの形式でも `--json` を指定すると `evaluateChecklist` と同じオブジェクトを返します。最後の例では `proof` の修正を勧めます。終了値0はコマンドの成功で、**全項目の合格ではありません**。引数や入力が不正な場合は標準エラーに理由を出し、終了値2を返します。
+
+### 標準入出力でMCPを使う
+
+ローカルのクライアントから `pstack-compass mcp` を起動します。`mcpServers` 形式の設定例です。絶対パスを置き換え、クライアントからNode.jsを起動できるようにしてください。
+
+    {
+      "mcpServers": {
+        "pstack-compass": {
+          "command": "node",
+          "args": ["/path/to/pstack-compass/bin/pstack-compass", "mcp"]
+        }
+      }
+    }
+
+対応版は [MCP 2025-06-18](https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle) のみです。UTF-8のJSON-RPC 2.0を1行に1件送り、バッチは使いません。リクエストIDは毎回異なる文字列または安全な範囲の整数にします。`initialize` の応答で版を確認し、非対応なら切断、対応していればIDなしで `notifications/initialized` を送信します。初期化中も `ping` は使えます。`tools/list` が返すのは `pstack_checklist` だけです。`tools/call` の `params.name` にこの名前、`params.arguments` にCLIと同じJSON入力を渡すと、選んだ言語のテキストと `structuredContent` のJSONが返ります。引数が不正な場合はプロトコルエラーです。標準入力を閉じると終了します。
+
+信頼できるローカルクライアントから利用してください。入力上限はCLIでは文書ごと、MCPでは1行ごと（LFを除く）に1 MiBです。認証、HTTP待ち受け、自動実行はありません。クライアント側でアクセスを制限し、明示的な依頼があったときだけ呼び出します。どちらの形式でもテストや承認は行いません。
+
 ## 開発構想
 
-- **v0.3 · この版（未リリース）**：入力検査とチェックリストの判定を独立したESモジュールにまとめ、OpenClawアダプターでも同じ処理を使います。
+- **v0.3**：単体ESモジュールとOpenClawアダプターで入力検査と判定を共通化。
+- **v0.4 · この作業版（未リリース）**：ローカルCLIと標準入出力のMCPサーバー。
 
 以下は今後の計画で、**この版には未実装**です。
 
-- **v0.4**：CLIとMCPからもチェックリストを使えるようにします。
 - **v0.5**：Claude Code・Codexと連携します。
 - **v1.0**：特定のツールや作業手順に依存せず、設計から振り返りまで幅広く使える汎用の開発品質支援を目指します。
 
@@ -138,7 +170,7 @@ IDは1〜64文字です。先頭は半角英小文字か数字、2文字目以�
 
 ## テスト
 
-ソースのルートで `node --test test.js test-v02.js test-v03.js` を実行します。単体モジュールと模擬ホスト上のアダプターを使い、日英の出力、提供条件、不正な入力の拒否などを確認します。実際のGatewayでの利用可否を保証する試験ではありません。
+ソースのルートで `node --test test.js test-v02.js test-v03.js test-v04.js` を実行します。CLIとMCPの子プロセス、単体モジュール、模擬ホスト上のアダプターを使い、日英の出力、提供条件、不正な入力の拒否などを確認します。実際のGatewayでの利用可否を保証する試験ではありません。
 
 ## Contributors
 
@@ -147,7 +179,7 @@ IDは1〜64文字です。先頭は半角英小文字か数字、2文字目以�
 開発に使用したAIツールとエージェント：
 
 - **Kurotchi（OpenClaw）**：開発の取りまとめ、テスト結果の確認、PRの準備を担当しました。
-- **Claude Code（Claude Opus 5.6）**：プラグイン本体、テスト、Lean証明を作成しました。
+- **Claude Code（Claude Opus 5.6）**：プラグイン本体、CLI、MCPサーバー、テスト、Lean証明を作成しました。
 - **OpenAI Codex**：コードレビュー、検証、ドキュメント作成を支援しました。
 
 ## 参考

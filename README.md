@@ -26,13 +26,45 @@ JS
 
 `evaluateChecklist(args)` validates the input and returns the same object as the tool's `details`: `stage`, `items`, `gaps`, `kind`, `next`, `action` and `notice`. It runs synchronously and throws an `Error` for invalid input. It does not read agent settings or grant access to the tool. The OpenClaw adapter checks the agent ID both when it offers the tool and when the tool runs.
 
+## CLI and MCP · v0.4.0 (source checkout only)
+
+Run these examples from the repository root with Node.js 24 or later. The CLI and MCP server use the same core as the **v0.3.0** plugin. They are not bundled in the plugin package, installed globally, or controlled by OpenClaw agent settings. Starting either does not enable the plugin.
+
+~~~sh
+export PATH="$PWD/bin:$PATH"
+pstack-compass --version
+pstack-compass --help
+pstack-compass check --stage prepr --language ja
+node bin/pstack-compass check --stage design --language en --json
+printf '%s\n' '{"stage":"prepr","language":"en","checks":{"tests":"pass"},"detail":{"proof":"fail"}}' | pstack-compass check --stdin --json
+~~~
+
+`check` prints a checklist immediately. Japanese is the default; use `--language en` for English. Only `--stdin` reads input: send one complete JSON object and close the stream. Put `stage`, `language`, `checks` and any pre-PR `detail` in that object instead of mixing it with stage or language flags. Add `--json` to either form for the same object as `evaluateChecklist`. The last example recommends repairing `proof`. Exit 0 means the command succeeded, **not** that the checks passed. Invalid usage or input exits 2 with a diagnostic on stderr.
+
+### MCP over stdio
+
+Run `pstack-compass mcp` from a local client. For clients using `mcpServers`, replace the example absolute path below. Make sure the client can find Node.js.
+
+    {
+      "mcpServers": {
+        "pstack-compass": {
+          "command": "node",
+          "args": ["/path/to/pstack-compass/bin/pstack-compass", "mcp"]
+        }
+      }
+    }
+
+The server speaks [MCP 2025-06-18](https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle) only. Send one UTF-8 JSON-RPC 2.0 message per line, no batches. Use a fresh string or safe integer ID per request. Send `initialize`, check the returned version (disconnect if unsupported), then send `notifications/initialized` without an ID. `ping` works during initialization. `tools/list` exposes only `pstack_checklist`; `tools/call` takes the same JSON input under `params.arguments` with `params.name` set to that tool. Results include localized text and JSON in `structuredContent`. Invalid arguments return a protocol error. Close stdin to stop the server.
+
+Use trusted local clients. The CLI accepts up to 1 MiB per input document; the server accepts up to 1 MiB per line (excluding LF). There is no authentication, HTTP listener or automatic execution. Restrict access in the client and call the tool only on explicit request. Neither interface runs checks or grants approval.
+
 ## Roadmap
 
-- **v0.3 · this version, unreleased:** the standalone ES module and OpenClaw adapter share input validation and checklist decisions.
+- **v0.3:** standalone ES module and OpenClaw adapter with shared validation and decisions.
+- **v0.4 · this checkout, unreleased:** local CLI and MCP stdio server.
 
 The following are plans, **not implemented** in this version:
 
-- **v0.4:** offer the checklist through a CLI and MCP.
 - **v0.5:** integrate with Claude Code and Codex.
 - **v1.0:** support development quality checks across tools and workflows, from design to retrospectives.
 
@@ -138,7 +170,7 @@ Set `plugins.entries.pstack-openclaw.config.enabled` to `false` to stop offering
 
 ## Tests
 
-Run `node --test test.js test-v02.js test-v03.js` from the repository root. The suites cover the standalone module, the adapter with a mock host, both languages, access checks and invalid inputs. They do not establish availability on a live Gateway.
+Run `node --test test.js test-v02.js test-v03.js test-v04.js` from the repository root. The suites cover CLI and MCP subprocesses, the standalone module, the adapter with a mock host, both languages, access checks and invalid inputs. They do not establish availability on a live Gateway.
 
 ## Contributors
 
@@ -147,7 +179,7 @@ Run `node --test test.js test-v02.js test-v03.js` from the repository root. The 
 AI tools and agents used in development:
 
 - **Kurotchi (OpenClaw)** coordinated development, reviewed test results, and prepared pull requests.
-- **Claude Code (Claude Opus 5.6)** wrote the plugin implementation, tests, and Lean proofs.
+- **Claude Code (Claude Opus 5.6)** wrote the plugin, CLI, MCP server, tests, and Lean proofs.
 - **OpenAI Codex** assisted with code review, verification, and documentation.
 
 ## References
