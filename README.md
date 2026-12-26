@@ -58,14 +58,55 @@ The server speaks [MCP 2025-06-18](https://modelcontextprotocol.io/specification
 
 Use trusted local clients. The CLI accepts up to 1 MiB per input document; the server accepts up to 1 MiB per line (excluding LF). There is no authentication, HTTP listener or automatic execution. Restrict access in the client and call the tool only on explicit request. Neither interface runs checks or grants approval.
 
+## Connect Claude Code or Codex
+
+Connecting a client is optional. `bin/pstack-config` prints a small configuration fragment for you to review and merge by hand. It does not read or change client settings, start the server or use the network. You need Node.js 24 or later and this source checkout; there is nothing to install.
+
+### Claude Code
+
+1. From the root of this checkout, run `node bin/pstack-config claude`.
+2. Open `.mcp.json` in the root of the project where you want to use the checklist. If the file does not exist, create it with the printed JSON. If it exists, add only the `pstack-compass` entry inside its existing `mcpServers` object. Keep the other entries, and do not redirect the output over the file.
+3. Restart Claude Code in that project. Approve the server only if you have reviewed and trust both the project and the configuration.
+4. Run `claude mcp list` in the project to check the connection status. A server awaiting approval is not connected yet.
+
+### Codex
+
+1. From the root of this checkout, run `node bin/pstack-config codex`.
+2. Add the printed table to `~/.codex/config.toml`, or to `config.toml` in `CODEX_HOME` if you set it. Keep your other settings. If a `[mcp_servers.pstack-compass]` table already exists, update it instead of adding a second one. This user-level setting applies across your projects.
+3. Restart Codex.
+4. Run `codex mcp get pstack-compass` to check the saved settings. This does not prove that the server connects; check that the tool is available in a new Codex session.
+
+### Use it
+
+Ask for the checklist explicitly, in either language. For example:
+
+- "Use `pstack_checklist` from pstack-compass to show the design checklist in English."
+- 「pstack-compassの`pstack_checklist`を使って、設計のチェックリストを日本語で表示して」
+
+Call the tool only when the user asks for it. This is guidance, not something the server enforces: the client controls access and approval. The tool returns a checklist; it does not run checks or approve work.
+
+### Update or remove
+
+- **Update:** the fragment contains absolute paths. If you move this checkout or change your Node.js installation, print it again and replace the old entry.
+- **Remove from Claude Code:** delete only the `pstack-compass` entry from the project's `.mcp.json`, then restart.
+- **Remove from Codex:** delete only the `[mcp_servers.pstack-compass]` table from `config.toml`, then restart.
+
+### Privacy and limits
+
+- The absolute paths may reveal your user name or directory names. Check before sharing the output, and do not commit machine-specific paths in `.mcp.json`.
+- The server runs locally, but your client may send requests and tool results to its model provider. Check the client's own data settings.
+- Keep the checkout in an ordinary Unicode path. Spaces, quotes, `#` and `%` are supported. Configuration is refused if a path contains control characters, the Unicode replacement character or `${`. Not every file system or client version is guaranteed to work.
+- **POSIX only:** A checkout is unsupported if any directory name in its real path contains a literal backslash (`\`, U+005C), because Node can reject the ES modules before either `pstack-config` or `pstack-compass` starts. This is unrelated to Windows path separators or backslash escaping in generated configuration. Move the checkout to a path without such a name, then regenerate the configuration and replace your local client entries.
+- Versions are separate: the configuration command is 0.5.0, the CLI and MCP server remain 0.4.0, and the OpenClaw plugin remains 0.3.0. Run `node bin/pstack-config --version` to check the configuration command, or `node bin/pstack-config --help` to see its options.
+
 ## Roadmap
 
 - **v0.3:** standalone ES module and OpenClaw adapter with shared validation and decisions.
-- **v0.4 · this checkout, unreleased:** local CLI and MCP stdio server.
+- **v0.4:** local CLI and MCP stdio server.
+- **v0.5 · this checkout, unreleased:** configuration output for connecting Claude Code and Codex.
 
-The following are plans, **not implemented** in this version:
+The following is a plan, **not implemented** in this version:
 
-- **v0.5:** integrate with Claude Code and Codex.
 - **v1.0:** support development quality checks across tools and workflows, from design to retrospectives.
 
 ## OpenClaw example
@@ -170,7 +211,7 @@ Set `plugins.entries.pstack-openclaw.config.enabled` to `false` to stop offering
 
 ## Tests
 
-Run `node --test test.js test-v02.js test-v03.js test-v04.js` from the repository root. The suites cover CLI and MCP subprocesses, the standalone module, the adapter with a mock host, both languages, access checks and invalid inputs. They do not establish availability on a live Gateway.
+Run `node --test test.js test-v02.js test-v03.js test-v04.js test-v05.js` from the repository root. The suites cover CLI, MCP and configuration-printer subprocesses, the standalone module, the adapter with a mock host, both languages, access checks, special paths and invalid inputs. They do not establish availability on a live Gateway or a connection from a real Claude Code or Codex client.
 
 ## Contributors
 
