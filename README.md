@@ -108,6 +108,16 @@ Set `plugins.entries.pstack-openclaw.config.enabled` to `false` to stop offering
 
 Run `node --test test.js test-v02.js` from the repository root. `test.js` checks that the package and manifest both declare version `0.2.0`. The separate `test-v02.js` checks the new metadata, language options and all 2,187 detailed combinations per language. No extra dependencies or plugin activation are needed. The tests use a mock host to check registration, access rules, invalid inputs, and all 27 status combinations for each of the five stages. They do not establish availability on a live Gateway.
 
+## Contributors
+
+**Maintainer:** [@moruku36](https://github.com/moruku36)
+
+AI tools and agents used in development:
+
+- **Kurotchi (OpenClaw)** coordinated development, reviewed test results, and prepared pull requests.
+- **Claude Code (Claude Opus 5.6)** wrote the plugin implementation, tests, and Lean proofs.
+- **OpenAI Codex** assisted with code review, verification, and documentation.
+
 ## References
 
 This is an independent, unofficial implementation.
