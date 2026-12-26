@@ -1,14 +1,19 @@
 {
   "name": "pstack-openclaw",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "開発工程の自己申告を整理する、日英対応の任意チェックリスト。",
   "type": "module",
-  "exports": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./core": "./core.js"
+  },
   "files": [
     "index.js",
+    "core.js",
     "openclaw.plugin.json",
-    "README.md"
+    "README.md",
+    "README.ja.md"
   ],
   "scripts": {
     "test": "node --test test.js"
@@ -18,6 +23,11 @@
   },
   "peerDependencies": {
     "openclaw": "2026.12.21"
+  },
+  "peerDependenciesMeta": {
+    "openclaw": {
+      "optional": true
+    }
   },
   "openclaw": {
     "extensions": [

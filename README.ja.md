@@ -4,9 +4,39 @@
 
 プロジェクト名を **pstack Compass** に変更しました。OpenClawの設定では、引き続きプラグインID `pstack-openclaw` を使ってください。
 
-**次に何を確認すればいい？** `pstack_checklist` は、開発の各工程で3項目（PR提出前の詳細確認では7項目）の自己申告を整理し、次に取る行動を1つ提案するOpenClawの任意ツール（v0.2.0）です。既定では無効で、利用者が明示的に依頼したときだけ使います。
+**次に何を確認すればいい？** Compassは、開発の各工程で3項目（PR提出前の詳細確認では7項目）の自己申告を整理し、次に取る行動を1つ提案します。JavaScriptモジュール単体でも、OpenClawの任意ツール `pstack_checklist` としても使えます。ツールは既定で無効です。利用者が明示的に依頼したときだけ使います。
 
-## 使用例
+## 単体での使用例 · v0.3.0（未リリース）
+
+Node.js 24以上で、リポジトリのルートから次の例を実行できます。OpenClawや設定ファイルは不要で、インストール作業もありません。
+
+```sh
+node --input-type=module <<'JS'
+import { evaluateChecklist } from "pstack-openclaw/core";
+
+const result = evaluateChecklist({
+  stage: "design",
+  language: "ja",
+  checks: { goal: "pass", rollback: "fail" }
+});
+console.log(result.kind, result.next); // repair rollback
+console.log(result.action);
+JS
+```
+
+`evaluateChecklist(args)` は入力を検査し、ツールの `details` と同じオブジェクト（`stage`、`items`、`gaps`、`kind`、`next`、`action`、`notice`）を同期的に返します。不正な入力には `Error` を投げます。単体モジュールはエージェント設定を参照せず、ツールの利用権限も与えません。OpenClaw側のアダプターが、ツールを提供するときと実行するときの両方でエージェントIDを確認します。
+
+## 開発構想
+
+- **v0.3 · この版（未リリース）**：入力検査とチェックリストの判定を独立したESモジュールにまとめ、OpenClawアダプターでも同じ処理を使います。
+
+以下は今後の計画で、**この版には未実装**です。
+
+- **v0.4**：CLIとMCPからもチェックリストを使えるようにします。
+- **v0.5**：Claude Code・Codexと連携します。
+- **v1.0**：特定のツールや作業手順に依存せず、設計から振り返りまで幅広く使える汎用の開発品質支援を目指します。
+
+## OpenClawでの使用例
 
 ツールを有効にしたら、エージェントに次のように依頼できます。
 
@@ -108,7 +138,7 @@ IDは1〜64文字です。先頭は半角英小文字か数字、2文字目以�
 
 ## テスト
 
-ソースのルートで `node --test test.js test-v02.js` を実行します。`test.js` では、パッケージとマニフェストのバージョンがどちらも `0.2.0` であることを確認します。追加の `test-v02.js` では新版のメタデータ、言語設定、日英それぞれで詳細確認の全2,187通りを検査します。依存の追加やプラグインの有効化は不要です。模擬ホストで登録、許可条件、不正な引数の拒否、5工程それぞれの27通りの組み合わせを確認します。実際のGatewayでの利用可否を保証する試験ではありません。
+ソースのルートで `node --test test.js test-v02.js test-v03.js` を実行します。単体モジュールと模擬ホスト上のアダプターを使い、日英の出力、提供条件、不正な入力の拒否などを確認します。実際のGatewayでの利用可否を保証する試験ではありません。
 
 ## Contributors
 

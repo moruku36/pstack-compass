@@ -229,14 +229,14 @@ test("package and manifest metadata agree", async () => {
   const manifest = await readJson("./openclaw.plugin.json");
 
   assert.equal(pkg.name, plugin.id);
-  assert.equal(pkg.version, "0.2.0");
+  assert.equal(pkg.version, "0.3.0");
   assert.equal(pkg.type, "module");
   assert.equal(pkg.private, true);
   assert.equal(pkg.dependencies, undefined);
   assert.deepEqual(pkg.openclaw, { extensions: ["./index.js"] });
   assert.deepEqual(pkg.peerDependencies, { openclaw: "2026.12.21" });
   assert.deepEqual(pkg.scripts, { test: "node --test test.js" });
-  assert.deepEqual(pkg.files, ["index.js", "openclaw.plugin.json", "README.md"]);
+  assert.deepEqual(pkg.files, ["index.js", "core.js", "openclaw.plugin.json", "README.md", "README.ja.md"]);
 
   assert.equal(manifest.id, plugin.id);
   assert.equal(manifest.name, plugin.name);
