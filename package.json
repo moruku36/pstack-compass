@@ -1,8 +1,8 @@
 {
   "name": "pstack-openclaw",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "開発工程の自己申告を整理する、日本語の任意チェックリスト。",
+  "description": "開発工程の自己申告を整理する、日英対応の任意チェックリスト。",
   "type": "module",
   "exports": "./index.js",
   "files": [

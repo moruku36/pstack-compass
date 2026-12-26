@@ -2,7 +2,7 @@
 
 **English** | [日本語](README.ja.md)
 
-**What should I check next?** `pstack_checklist` is an optional OpenClaw tool (v0.1.0) that takes three self-reported checks for one stage of development and suggests one next action. It returns Japanese guidance and structured results with English keys.
+**What should I check next?** `pstack_checklist` is an optional OpenClaw tool (v0.2.0) that organizes three self-reported checks (seven for a detailed pre-PR check) and suggests one next action. Use it only when the user explicitly asks. It is off by default.
 
 ## Example
 
@@ -35,7 +35,35 @@ Use `pass`, `fail`, or `unknown` for each check. Omitted checks count as `unknow
 
 - **`repair`**: address the first `fail`.
 - **`inspect`**: if nothing failed, investigate the first `unknown`.
-- **`recorded`**: all three checks were reported as `pass`. `next` is `null`. This is **not approval or a readiness decision**.
+- **`recorded`**: all selected checks were reported as `pass`. `next` is `null`. This is **not approval or a readiness decision**.
+
+## Language and detailed pre-PR checks
+
+Guidance is in Japanese by default. Set `"language": "en"` for English or `"language": "ja"` for Japanese at any stage. The labels, advice and notice change; the keys, status codes and decision do not.
+
+> Use pstack_checklist for a detailed pre-PR check in English. Tests, review, permission, revision and the negative control passed. The implementation disagreed with the model. I haven't checked the Lean proof yet.
+
+```json
+{
+  "stage": "prepr",
+  "language": "en",
+  "checks": { "tests": "pass", "review": "pass", "permission": "pass" },
+  "detail": { "revision": "pass", "match": "fail", "negative": "pass" }
+}
+```
+
+The result has `gaps: ["proof", "match"]`, `kind: "repair"` and `next: "match"`. Investigate the mismatch without changing the expected results to fit. Once the mismatch is resolved and reported as `pass`, the next step is to inspect the missing proof evidence.
+
+Only add `detail` when the user explicitly requests a detailed `prepr` checklist. Even `"detail": {}` adds four checks after the usual three, in this order:
+
+| Key in `detail` | What you report |
+| --- | --- |
+| `revision` | The commit and diff to submit match what was verified. |
+| `proof` | Lean checked the intended theorems and their axioms were audited. |
+| `match` | The implementation and model matched the same pre-set expectations on the same inputs. |
+| `negative` | The same check detected a deliberate mistake in an isolated copy. |
+
+Omit `detail` for the original three checks. Do not mix the two sets of keys. Unknown fields, unsupported languages, invalid statuses and `detail` at other stages are rejected. Leave anything without evidence as `unknown`. The tool never runs Lean or inspects your code.
 
 ## Enable for one agent
 
@@ -78,7 +106,7 @@ Set `plugins.entries.pstack-openclaw.config.enabled` to `false` to stop offering
 
 ## Tests
 
-Run `node --test test.js` from the repository root. No extra dependencies or plugin activation are needed. The tests use a mock host to check registration, access rules, invalid inputs, and all 27 status combinations for each of the five stages. They do not establish availability on a live Gateway.
+Run `node --test test.js test-v02.js` from the repository root. `test.js` checks that the package and manifest both declare version `0.2.0`. The separate `test-v02.js` checks the new metadata, language options and all 2,187 detailed combinations per language. No extra dependencies or plugin activation are needed. The tests use a mock host to check registration, access rules, invalid inputs, and all 27 status combinations for each of the five stages. They do not establish availability on a live Gateway.
 
 ## References
 

@@ -229,7 +229,7 @@ test("package and manifest metadata agree", async () => {
   const manifest = await readJson("./openclaw.plugin.json");
 
   assert.equal(pkg.name, plugin.id);
-  assert.equal(pkg.version, "0.1.0");
+  assert.equal(pkg.version, "0.2.0");
   assert.equal(pkg.type, "module");
   assert.equal(pkg.private, true);
   assert.equal(pkg.dependencies, undefined);
