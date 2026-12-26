@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+import { evaluateChecklist, formatChecklist } from "../core.js";
+import { MAX_BYTES, VERSION, parseJson, send, serve } from "../mcp.js";
+
+const HELP = `Usage:
+  pstack-compass --help
+  pstack-compass --version
+  pstack-compass check --stage STAGE [--language ja|en] [--json]
+  pstack-compass check --stdin [--json]
+  pstack-compass mcp
+
+Stages: design, diagnosis, review, prepr, retro (default language: ja)
+
+check   Organize one self-reported checklist as text, or as JSON with --json.
+        --stdin reads one JSON document with stage, checks, language and detail.
+mcp     Serve the same checklist as a local MCP server over stdin and stdout.
+
+Results only organize self-reports. They are not test results or approval.`;
+
+const FAILURE = "pstack-compass: invalid input or usage. See pstack-compass --help.\n";
+
+function parseOptions(argv) {
+  const options = new Map();
+  for (let i = 0; i < argv.length; i += 1) {
+    const name = argv[i];
+    if (options.has(name)) throw new Error("duplicate option");
+    if (name === "--json" || name === "--stdin") {
+      options.set(name, true);
+    } else if (name === "--stage" || name === "--language") {
+      i += 1;
+      if (i === argv.length) throw new Error("missing value");
+      options.set(name, argv[i]);
+    } else {
+      throw new Error("unknown option");
+    }
+  }
+  return options;
+}
+
+async function readDocument(input) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of input) {
+    size += chunk.length;
+    if (size > MAX_BYTES) throw new Error("input too large");
+    chunks.push(chunk);
+  }
+  return parseJson(Buffer.concat(chunks));
+}
+
+async function check(argv) {
+  const options = parseOptions(argv);
+  const hasFlags = options.has("--stage") || options.has("--language");
+  if (options.has("--stdin") === hasFlags) throw new Error("choose one input source");
+
+  let args;
+  if (hasFlags) {
+    args = { stage: options.get("--stage") };
+    if (options.has("--language")) args.language = options.get("--language");
+  } else {
+    args = await readDocument(process.stdin);
+  }
+  return options.has("--json") ? JSON.stringify(evaluateChecklist(args)) : formatChecklist(args);
+}
+
+async function main([command, ...rest]) {
+  if (command === "check") return send(process.stdout, `${await check(rest)}\n`);
+  if (rest.length > 0) throw new Error("unexpected argument");
+  if (command === "--help") return send(process.stdout, `${HELP}\n`);
+  if (command === "--version") return send(process.stdout, `${VERSION}\n`);
+  if (command === "mcp") return serve(process.stdin, process.stdout);
+  throw new Error("unknown command");
+}
+
+// A closed reader must end the process quietly, without a stack trace.
+process.stdout.on("error", () => process.exit(2));
+
+main(process.argv.slice(2)).catch(() => {
+  process.stderr.write(FAILURE);
+  process.exitCode = 2;
+});
