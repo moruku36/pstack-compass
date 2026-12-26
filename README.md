@@ -4,9 +4,39 @@
 
 The project is now called **pstack Compass**. Keep using the plugin ID `pstack-openclaw` in your OpenClaw configuration.
 
-**What should I check next?** `pstack_checklist` is an optional OpenClaw tool (v0.2.0) that organizes three self-reported checks (seven for a detailed pre-PR check) and suggests one next action. Use it only when the user explicitly asks. It is off by default.
+**What should I check next?** Compass turns three self-reported checks (seven for a detailed pre-PR check) into one suggested next action. Use the standalone JavaScript module or the optional OpenClaw tool `pstack_checklist`. The tool is off by default. Use it only when the user explicitly asks.
 
-## Example
+## Standalone example · v0.3.0 (unreleased)
+
+Run this from the repository root with Node.js 24 or later. You don't need OpenClaw, a configuration file or an install step.
+
+```sh
+node --input-type=module <<'JS'
+import { evaluateChecklist } from "pstack-openclaw/core";
+
+const result = evaluateChecklist({
+  stage: "design",
+  language: "en",
+  checks: { goal: "pass", rollback: "fail" }
+});
+console.log(result.kind, result.next); // repair rollback
+console.log(result.action);
+JS
+```
+
+`evaluateChecklist(args)` validates the input and returns the same object as the tool's `details`: `stage`, `items`, `gaps`, `kind`, `next`, `action` and `notice`. It runs synchronously and throws an `Error` for invalid input. It does not read agent settings or grant access to the tool. The OpenClaw adapter checks the agent ID both when it offers the tool and when the tool runs.
+
+## Roadmap
+
+- **v0.3 · this version, unreleased:** the standalone ES module and OpenClaw adapter share input validation and checklist decisions.
+
+The following are plans, **not implemented** in this version:
+
+- **v0.4:** offer the checklist through a CLI and MCP.
+- **v0.5:** integrate with Claude Code and Codex.
+- **v1.0:** support development quality checks across tools and workflows, from design to retrospectives.
+
+## OpenClaw example
 
 Once the tool is enabled, ask your agent:
 
@@ -108,7 +138,7 @@ Set `plugins.entries.pstack-openclaw.config.enabled` to `false` to stop offering
 
 ## Tests
 
-Run `node --test test.js test-v02.js` from the repository root. `test.js` checks that the package and manifest both declare version `0.2.0`. The separate `test-v02.js` checks the new metadata, language options and all 2,187 detailed combinations per language. No extra dependencies or plugin activation are needed. The tests use a mock host to check registration, access rules, invalid inputs, and all 27 status combinations for each of the five stages. They do not establish availability on a live Gateway.
+Run `node --test test.js test-v02.js test-v03.js` from the repository root. The suites cover the standalone module, the adapter with a mock host, both languages, access checks and invalid inputs. They do not establish availability on a live Gateway.
 
 ## Contributors
 

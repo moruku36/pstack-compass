@@ -61,7 +61,7 @@ test("0.2.0 metadata matches the runtime", async () => {
   assert.equal(plugin.description, "開発工程の自己申告を整理する、日英対応の任意チェックリスト。");
   assert.equal(manifest.id, plugin.id);
   for (const metadata of [packageJson, manifest]) {
-    assert.equal(metadata.version, "0.2.0");
+    assert.equal(metadata.version, "0.3.0");
     assert.equal(metadata.description, plugin.description);
   }
 
