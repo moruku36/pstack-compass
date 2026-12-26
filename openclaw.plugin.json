@@ -1,0 +1,33 @@
+{
+  "id": "pstack-openclaw",
+  "name": "pstack-openclaw",
+  "description": "開発工程の自己申告を整理する、日本語の任意チェックリスト。",
+  "version": "0.1.0",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "enabled": {
+        "type": "boolean",
+        "description": "trueのときだけツールを提供します。未設定なら提供しません。"
+      },
+      "allowedAgentId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+        "description": "利用を許可するエージェントID。未設定なら提供しません。"
+      }
+    }
+  },
+  "contracts": {
+    "tools": [
+      "pstack_checklist"
+    ]
+  },
+  "toolMetadata": {
+    "pstack_checklist": {
+      "optional": true
+    }
+  }
+}
