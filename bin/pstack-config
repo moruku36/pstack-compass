@@ -1,0 +1,53 @@
+#!/usr/bin/env node
+import { fileURLToPath } from 'node:url';
+
+const VERSION = '0.5.0';
+const USAGE = `Usage: node bin/pstack-config <claude|codex|--help|--version>
+
+  claude     print a Claude Code .mcp.json fragment
+  codex      print a Codex config.toml fragment
+  --help     print this help
+  --version  print the version of this command
+
+Output only: no client settings are read or changed.
+`;
+
+// C0 controls, DEL, the replacement character and client-side interpolation.
+const UNSAFE_PATH = /[\u0000-\u001f\u007f\ufffd]|\$\{/;
+
+// Returns the text to print, or null when the request must be rejected.
+function plan(argv, node, entry) {
+  if (argv.length !== 1) return null;
+  const [target] = argv;
+  if (target === '--help') return USAGE;
+  if (target === '--version') return `${VERSION}\n`;
+  if (target !== 'claude' && target !== 'codex') return null;
+  if (UNSAFE_PATH.test(node) || UNSAFE_PATH.test(entry)) return null;
+
+  if (target === 'claude') {
+    const server = { type: 'stdio', command: node, args: [entry, 'mcp'] };
+    return `${JSON.stringify({ mcpServers: { 'pstack-compass': server } }, null, 2)}\n`;
+  }
+
+  // With unsafe characters excluded, JSON string escapes are valid in TOML basic strings.
+  return [
+    '[mcp_servers.pstack-compass]',
+    `command = ${JSON.stringify(node)}`,
+    `args = [${JSON.stringify(entry)}, "mcp"]`,
+    '',
+  ].join('\n');
+}
+
+// A closed output pipe is a quiet failure, not a stack trace.
+process.stdout.on('error', () => { process.exitCode = 1; });
+process.stderr.on('error', () => {});
+
+const entry = fileURLToPath(new URL('./pstack-compass', import.meta.url));
+const output = plan(process.argv.slice(2), process.execPath, entry);
+
+if (output === null) {
+  process.exitCode = 2;
+  process.stderr.write(USAGE);
+} else {
+  process.stdout.write(output);
+}
