@@ -1,6 +1,8 @@
-# pstack-openclaw
+# pstack Compass
 
 [English](README.md) | **日本語**
+
+プロジェクト名を **pstack Compass** に変更しました。OpenClawの設定では、引き続きプラグインID `pstack-openclaw` を使ってください。
 
 **次に何を確認すればいい？** `pstack_checklist` は、開発の各工程で3項目（PR提出前の詳細確認では7項目）の自己申告を整理し、次に取る行動を1つ提案するOpenClawの任意ツール（v0.2.0）です。既定では無効で、利用者が明示的に依頼したときだけ使います。
 

@@ -1,6 +1,8 @@
-# pstack-openclaw
+# pstack Compass
 
 **English** | [日本語](README.ja.md)
+
+The project is now called **pstack Compass**. Keep using the plugin ID `pstack-openclaw` in your OpenClaw configuration.
 
 **What should I check next?** `pstack_checklist` is an optional OpenClaw tool (v0.2.0) that organizes three self-reported checks (seven for a detailed pre-PR check) and suggests one next action. Use it only when the user explicitly asks. It is off by default.
 
