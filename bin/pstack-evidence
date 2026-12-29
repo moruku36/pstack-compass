@@ -1,0 +1,266 @@
+#!/usr/bin/env node
+// Usage: node bin/pstack-evidence [--markdown] < evidence.json
+// Exit status: 0 recorded (not approval), 1 inspect or repair, 2 invalid use or input.
+import { evaluateWorkflow } from "../workflow.js";
+
+const VERSION = "1.0.0";
+const MAX_BYTES = 65536;
+const MAX_COUNT = 1e9;
+const ERROR = "Invalid evidence.";
+const STATUSES = ["pass", "fail", "unknown"];
+const TEXT = {
+  ja: {
+    title: "PR提出前 品質レポート",
+    result: "判定",
+    revision: "対象リビジョン",
+    next: "次の対応",
+    checks: "確認項目",
+    reviews: "レビュー",
+    tests: "テスト",
+    key: "キー",
+    status: "状態",
+    item: "内容",
+    agent: "担当",
+    independent: "独立",
+    matches: "対象リビジョンと一致",
+    yes: "はい",
+    no: "いいえ",
+    none: "記録なし",
+    notice: "ローカルの自己申告の集計のみです。テスト、レビュー、Leanの検査は実行しておらず、申告の真偽も確認していません。承認ではありません。",
+  },
+  en: {
+    title: "Pre-PR quality report",
+    result: "Result",
+    revision: "Target revision",
+    next: "Next step",
+    checks: "Checks",
+    reviews: "Reviews",
+    tests: "Tests",
+    key: "Key",
+    status: "Status",
+    item: "Item",
+    agent: "Agent",
+    independent: "Independent",
+    matches: "Matches target revision",
+    yes: "yes",
+    no: "no",
+    none: "None supplied",
+    notice: "Local claims only. No tests, reviews or Lean checks were run, and no claim was verified. This is not approval.",
+  },
+};
+
+function reject() {
+  throw new Error(ERROR);
+}
+
+async function readInput() {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of process.stdin) {
+    size += chunk.length;
+    if (size > MAX_BYTES) reject();
+    chunks.push(chunk);
+  }
+  // ignoreBOM keeps a BOM in the text, where JSON.parse rejects it.
+  return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(Buffer.concat(chunks));
+}
+
+// Expects valid JSON, where a string followed by a colon is always a key of
+// the innermost open object.
+function hasDuplicateKey(text) {
+  const scopes = [];
+  for (const [token] of text.matchAll(/"(?:[^"\\]|\\.)*"\s*:?|[{}]/g)) {
+    if (token === "{") {
+      scopes.push(new Set());
+    } else if (token === "}") {
+      scopes.pop();
+    } else if (token.endsWith(":")) {
+      const key = JSON.parse(token.slice(0, -1));
+      const seen = scopes.at(-1);
+      if (seen.has(key)) return true;
+      seen.add(key);
+    }
+  }
+  return false;
+}
+
+// Checks the number as written: parsing alone would round 1e-999 to 0.
+function checkNumberToken(_key, value, { source }) {
+  if (typeof value === "number" && !/^(?:0|[1-9][0-9]*)$/.test(source)) reject();
+  return value;
+}
+
+function parseDocument(text) {
+  const value = JSON.parse(text, checkNumberToken);
+  if (hasDuplicateKey(text)) reject();
+  return value;
+}
+
+function checkRecord(value, required, optional = []) {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) reject();
+  const keys = Object.keys(value);
+  if (!required.every((key) => keys.includes(key))) reject();
+  if (!keys.every((key) => required.includes(key) || optional.includes(key))) reject();
+}
+
+function checkText(value, pattern) {
+  if (typeof value !== "string" || !pattern.test(value)) reject();
+}
+
+function checkCounts(...values) {
+  if (!values.every((value) => Number.isInteger(value) && value >= 0 && value <= MAX_COUNT)) reject();
+}
+
+function checkStatuses(...values) {
+  if (!values.every((value) => STATUSES.includes(value))) reject();
+}
+
+function matchesTarget(revision, target) {
+  checkText(revision, /^[0-9a-f]{40}$/);
+  return revision === target;
+}
+
+function readTests(value, target) {
+  checkRecord(value, ["revision", "total", "passed", "failed", "skipped", "exitCode"]);
+  const { revision, total, passed, failed, skipped, exitCode } = value;
+  checkCounts(total, passed, failed, skipped, exitCode);
+  if (passed + failed + skipped !== total) reject();
+  const revisionMatches = matchesTarget(revision, target);
+
+  let status = "pass";
+  if (failed > 0 || exitCode !== 0) status = "fail";
+  else if (total === 0 || skipped > 0 || !revisionMatches) status = "unknown";
+  return { status, revisionMatches, total, passed, failed, skipped, exitCode };
+}
+
+function readReviews(value, target) {
+  if (!Array.isArray(value)) reject();
+  const reviews = value.map((review) => {
+    checkRecord(review, ["agent", "revision", "independent", "status"]);
+    const { agent, revision, independent, status } = review;
+    checkText(agent, /^agent-[1-9]$/);
+    checkStatuses(status);
+    if (typeof independent !== "boolean") reject();
+    return { agent, revisionMatches: matchesTarget(revision, target), independent, status };
+  });
+  if (new Set(reviews.map(({ agent }) => agent)).size !== reviews.length) reject();
+  return reviews;
+}
+
+function readLean(value, target) {
+  checkRecord(value, ["revision", "exitCode", "axioms", "match", "negative"]);
+  const { revision, exitCode, axioms, match, negative } = value;
+  checkCounts(exitCode);
+  checkStatuses(axioms, match, negative);
+  const revisionMatches = matchesTarget(revision, target);
+  const proof = exitCode === 0 ? onTarget(axioms, revisionMatches) : "fail";
+  return { proof, revisionMatches, exitCode, axioms, match, negative };
+}
+
+// Evidence for another revision can still fail, but it can never pass.
+function onTarget(status, revisionMatches) {
+  return status === "pass" && !revisionMatches ? "unknown" : status;
+}
+
+function reviewStatus(reviews) {
+  if (reviews.some(({ status }) => status === "fail")) return "fail";
+  const complete = reviews.every(
+    ({ independent, revisionMatches, status }) => independent && revisionMatches && status === "pass",
+  );
+  return reviews.length > 0 && complete ? "pass" : "unknown";
+}
+
+function revisionStatus(evidence) {
+  if (evidence.some(({ revisionMatches }) => !revisionMatches)) return "fail";
+  return evidence.length > 0 ? "pass" : "unknown";
+}
+
+function createReport(input) {
+  checkRecord(input, ["revision"], ["language", "tests", "reviews", "lean", "permission"]);
+  const { revision, language = "ja", permission = "unknown" } = input;
+  checkText(revision, /^[0-9a-f]{40}$/);
+  if (language !== "ja" && language !== "en") reject();
+  checkStatuses(permission);
+
+  const tests = input.tests === undefined ? null : readTests(input.tests, revision);
+  const reviews = input.reviews === undefined ? [] : readReviews(input.reviews, revision);
+  const lean = input.lean === undefined ? null : readLean(input.lean, revision);
+
+  const checks = { tests: tests?.status ?? "unknown", review: reviewStatus(reviews), permission };
+  const detail = { revision: revisionStatus([tests, lean, ...reviews].filter((item) => item !== null)) };
+  if (lean) {
+    detail.proof = lean.proof;
+    detail.match = onTarget(lean.match, lean.revisionMatches);
+    detail.negative = onTarget(lean.negative, lean.revisionMatches);
+  }
+  const workflow = evaluateWorkflow({ language, stages: [{ stage: "prepr", checks, detail }] });
+  return { version: VERSION, language, revision, tests, reviews, lean, workflow, notice: TEXT[language].notice };
+}
+
+// Every cell is a validated value or fixed text, so nothing needs escaping.
+function formatMarkdown({ language, revision, tests, reviews, lean, workflow, notice }) {
+  const text = TEXT[language];
+  const yesNo = (value) => (value ? text.yes : text.no);
+  const row = (cells) => `| ${cells.join(" | ")} |`;
+  const section = (title, header, rows) => [
+    "",
+    `## ${title}`,
+    "",
+    ...(rows.length > 0 ? [row(header), row(header.map(() => "---")), ...rows.map(row)] : [text.none]),
+  ];
+  const next = workflow.next ? ` (\`${workflow.next.key}\`)` : "";
+
+  return [
+    `# ${text.title}`,
+    "",
+    `- ${text.result}: **${workflow.kind}**`,
+    `- ${text.revision}: \`${revision}\``,
+    `- ${text.next}${next}: ${workflow.action}`,
+    "",
+    `> ${notice}`,
+    ...section(
+      text.checks,
+      [text.key, text.status, text.item],
+      workflow.stages[0].items.map(({ key, status, label }) => [`\`${key}\``, status, label]),
+    ),
+    ...section(
+      text.reviews,
+      [text.agent, text.status, text.independent, text.matches],
+      reviews.map((review) => [review.agent, review.status, yesNo(review.independent), yesNo(review.revisionMatches)]),
+    ),
+    ...section(
+      text.tests,
+      [text.status, "total", "passed", "failed", "skipped", "exitCode", text.matches],
+      tests
+        ? [[tests.status, tests.total, tests.passed, tests.failed, tests.skipped, tests.exitCode, yesNo(tests.revisionMatches)]]
+        : [],
+    ),
+    ...section(
+      "Lean",
+      ["proof", "exitCode", "axioms", "match", "negative", text.matches],
+      lean ? [[lean.proof, lean.exitCode, lean.axioms, lean.match, lean.negative, yesNo(lean.revisionMatches)]] : [],
+    ),
+  ].join("\n");
+}
+
+function write(stream, text) {
+  return new Promise((resolve, fail) => {
+    stream.on("error", fail);
+    stream.write(text, (error) => (error ? fail(error) : resolve()));
+  });
+}
+
+try {
+  const args = process.argv.slice(2);
+  const markdown = args[0] === "--markdown";
+  if (args.length > (markdown ? 1 : 0)) reject();
+  const report = createReport(parseDocument(await readInput()));
+  await write(process.stdout, `${markdown ? formatMarkdown(report) : JSON.stringify(report)}\n`);
+  process.exitCode = report.workflow.kind === "recorded" ? 0 : 1;
+} catch {
+  // One fixed message: never echo input or an underlying error.
+  // stderr may be closed too; the exit status still reports the failure.
+  await write(process.stderr, `${ERROR}\n`).catch(() => {});
+  // Exit now: the writer may still be holding stdin open.
+  process.exit(2);
+}
