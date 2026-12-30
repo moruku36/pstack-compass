@@ -42,8 +42,20 @@ console.log(kind, next.stage, next.key);
 
 </details>
 
+## pstackのプレイブックを確認する
+
+**Playbook v1.1.0** は、[pstack 0.15.51](https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack) の22のプレイブック、24の原則、その他のスキルに対応しています。1つのプレイブックの進み具合を申告すると、次に取り組む手順と、そこで読むpstackのスキルを示します。
+
+```sh
+node bin/pstack-playbook --list ja
+printf '%s\n' '{"playbook":"bug-fix","language":"ja","checks":{"reproduce":"pass"}}' | node bin/pstack-playbook
+```
+
+2つ目のコマンドは `cause` の `inspect` を返します。
+
 ## 使い方
 
+- [pstackのプレイブックと、新しいpstackへの追従方法](docs/guide.ja.md#playbooks)
 - [工程と確認項目・PR前の詳細チェック](docs/guide.ja.md#checks)
 - [Workflow API・JSON仕様と終了コード](docs/guide.ja.md#workflow)
 - [PR提出前の根拠レポート・pytestとLeanの結果の取り込み](docs/evidence.md)
@@ -60,4 +72,4 @@ console.log(kind, next.stage, next.key);
 - **Kurotchi（OpenClaw）**：開発の取りまとめ、テスト結果の確認、PRの準備を担当しました。
 - **OpenAI Codex**：コードレビュー、検証、ドキュメント作成を支援しました。
 
-本プロジェクトは [openclaw-pstack](https://github.com/fuller-stack-dev/openclaw-pstack) に着想を得た、非公式の独立実装です。
+本プロジェクトは [openclaw-pstack](https://github.com/fuller-stack-dev/openclaw-pstack) に着想を得た、非公式の独立実装です。プレイブックのチェックリストは、Lauren Tan氏の [pstack](https://github.com/cursor/plugins/tree/main/pstack)（MIT License）を要約したものです。
