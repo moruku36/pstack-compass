@@ -59,6 +59,7 @@ printf '%s\n' '{"playbook":"bug-fix","language":"ja","checks":{"reproduce":"pass
 - [工程と確認項目・PR前の詳細チェック](docs/guide.ja.md#checks)
 - [Workflow API・JSON仕様と終了コード](docs/guide.ja.md#workflow)
 - [PR提出前の根拠レポート・pytestとLeanの結果の取り込み](docs/evidence.md)
+- [手順遵守と実際の欠陥検出を分ける評価実験](docs/evaluation.ja.md)
 - [単一工程のCLI・MCPサーバー](docs/guide.ja.md#cli)
 - [Claude Code・Codexの設定と解除](docs/guide.ja.md#clients)
 - [OpenClawプラグインの使い方](docs/guide.ja.md#openclaw)
