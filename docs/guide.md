@@ -1,4 +1,4 @@
-# pstack Compass · User guide
+# pstack Prism · User guide
 
 [English README](../README.md) · [日本語ガイド](guide.ja.md)
 
@@ -32,7 +32,7 @@ The result only organizes what you reported. It does not run tests, perform a re
 
 Workflow v1.0.0 is currently available only in the source tree and has not been released. Its version is independent of plugin/core 0.3.0, CLI/MCP 0.4.0 and the config printer 0.5.0, which are unchanged.
 
-The project is now called **pstack Compass**. Keep using the plugin ID `pstack-openclaw` in your OpenClaw configuration.
+The project is now called **pstack Prism** (formerly Compass). The existing CLI and MCP identifier `pstack-compass` and all workflow APIs are unchanged. Keep using the plugin ID `pstack-openclaw` in your OpenClaw configuration.
 
 For a single stage, you can also use the standalone module below or the optional OpenClaw tool `pstack_checklist`. The tool is off by default. Use it only when the user explicitly asks.
 
@@ -209,7 +209,7 @@ The first command returns `repair` for `verify`. `--list` prints every playbook 
 
 **How this differs from pstack**
 
-- The text is our own short summary in Japanese and English. For the full rules, read pstack itself. Compass does not install or run it.
+- The text is our own short summary in Japanese and English. For the full rules, read pstack itself. Prism does not install or run it.
 - Steps that merge, delete or open a PR ask for explicit permission, even where pstack proceeds without asking.
 - `uses` is our mapping. It combines the skills a playbook names with the general rules in pstack's `poteto-mode`.
 - pstack's model settings, its scripts and the Benny automation pack are not covered.

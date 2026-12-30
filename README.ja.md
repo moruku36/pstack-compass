@@ -1,6 +1,8 @@
-# pstack Compass
+# pstack Prism
 
 [English](README.md) | **日本語**
+
+旧 pstack Compass。既存CLI・MCPの識別子は互換性のため維持します。
 
 設計、原因調査、レビュー、PR提出前、振り返りのうち、必要な工程を選んで**次に確認する1項目**を決めます。
 
@@ -52,6 +54,17 @@ printf '%s\n' '{"playbook":"bug-fix","language":"ja","checks":{"reproduce":"pass
 ```
 
 2つ目のコマンドは `cause` の `inspect` を返します。
+
+## 設計原則・目標・実測根拠を照合する
+
+**Alignment v1.0.0** · 任意のソース版。事前に固定した条件と申告の計測値を照合します。テスト実行や承認は行いません。
+
+```sh
+node bin/pstack-alignment --fingerprint < examples/alignment-contract.json
+node bin/pstack-alignment < examples/alignment.json
+```
+
+架空例と契約・制約については[目的と根拠の照合ガイド](docs/alignment.ja.md)を参照してください。
 
 ## 使い方
 

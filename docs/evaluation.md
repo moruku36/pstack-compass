@@ -2,7 +2,7 @@
 
 **English** | [日本語](evaluation.ja.md) · [README](../README.md)
 
-This is an experiment plan for pstack Compass, not a claim that Compass improves code or test quality. The plugin remains an opt-in organizer of self-reports; neither a checklist nor a test score grants approval.
+This is an experiment plan for pstack Prism, not a claim that Prism improves code or test quality. The plugin remains an opt-in organizer of self-reports; neither a checklist nor a test score grants approval.
 
 ## Motivation
 
@@ -10,7 +10,7 @@ In [laiso's December 26, 2026 experiment](https://blog.lai.so/pstack/), Claude C
 
 ## Locked comparison
 
-1. Compare the same bug-fix task with and without Compass. Hold the underlying pstack setting, exact model, harness/configuration, starting revision, issue text, tool access, time and token budgets fixed. Use isolated fresh sessions and worktrees, alternate or randomize arm order, and record seeds where available.
+1. Compare the same bug-fix task with and without Prism. Hold the underlying pstack setting, exact model, harness/configuration, starting revision, issue text, tool access, time and token budgets fixed. Use isolated fresh sessions and worktrees, alternate or randomize arm order, and record seeds where available.
 2. Before opening either arm, an evaluator independent of the fixing agent freezes the acceptance cases, the intended defect and one or more distinct, non-equivalent seeded defects. Keep these additional fault cases separate from the agent's worktree and instructions. Start with a small matched pilot; publish the number of tasks and repetitions before running it.
 3. Record the first production-code edit and the first regression test failure for the intended reason from execution evidence, not checklist claims. A test written and demonstrated to fail after the fix is a useful retrospective check but is not test-first.
 4. Independently verify that the delivered fix satisfies the original acceptance cases. Without changing its generated tests, run those same tests on the clean fixed revision, the version with the intended defect restored, and a separate copy for each additional seeded defect. Do not apply mutations cumulatively. Keep the exact commands, revisions, test cases and exit status or assertion evidence.
