@@ -1,4 +1,4 @@
-# pstack Compass · Evidence report / 根拠レポート
+# pstack Prism · Evidence report / 根拠レポート
 
 [English README](../README.md) · [日本語README](../README.ja.md)
 

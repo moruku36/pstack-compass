@@ -1,0 +1,26 @@
+#!/usr/bin/env node
+import { readJson, write } from "../json-stdin.js";
+import { VERSION, ERROR, contractFingerprint, evaluateAlignment, checkNumberToken } from "../alignment.js";
+
+const HELP = `pstack Prism alignment (source only)
+  node bin/pstack-alignment --fingerprint < contract.json
+  node bin/pstack-alignment < alignment.json
+  node bin/pstack-alignment --version
+Exit 0: recorded (not approval); 1: inspect or repair; 2: invalid input or use.
+Only compares a locked contract and reported measurements. It never runs tests or verifies artifacts.
+`;
+try {
+  const args = process.argv.slice(2);
+  if (args.length === 1 && args[0] === "--help") await write(process.stdout, HELP);
+  else if (args.length === 1 && args[0] === "--version") await write(process.stdout, VERSION + "\n");
+  else if (args.length === 1 && args[0] === "--fingerprint") {
+    await write(process.stdout, contractFingerprint(await readJson(process.stdin, checkNumberToken)) + "\n");
+  } else if (args.length === 0) {
+    const result = evaluateAlignment(await readJson(process.stdin, checkNumberToken));
+    await write(process.stdout, JSON.stringify(result) + "\n");
+    process.exitCode = result.kind === "recorded" ? 0 : 1;
+  } else throw new Error(ERROR);
+} catch {
+  await write(process.stderr, ERROR + "\n").catch(() => {});
+  process.exit(2);
+}

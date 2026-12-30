@@ -1,0 +1,62 @@
+{
+  "language": "en",
+  "contract": {
+    "version": 1,
+    "baselineRevision": "1111111111111111111111111111111111111111",
+    "principles": [
+      {
+        "id": "no-regression",
+        "description": "The fixed acceptance control must pass",
+        "expected": true,
+        "methodSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    ],
+    "goals": [
+      {
+        "id": "latency",
+        "description": "Reduce measured p95 latency",
+        "unit": "ms",
+        "operator": "at_most",
+        "target": 80,
+        "minImprovement": 20,
+        "methodSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    ]
+  },
+  "lockedContractSha256": "9b80590155e0d0ddc6660e6801ea4cf072b8d7c6cd640c427123233a73fb63f6",
+  "targetRevision": "2222222222222222222222222222222222222222",
+  "evidence": {
+    "contractSha256": "9b80590155e0d0ddc6660e6801ea4cf072b8d7c6cd640c427123233a73fb63f6",
+    "principles": [
+      {
+        "id": "no-regression",
+        "observation": {
+          "revision": "2222222222222222222222222222222222222222",
+          "methodSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "outcome": "measured",
+          "artifactSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "value": true
+        }
+      }
+    ],
+    "goals": [
+      {
+        "id": "latency",
+        "baseline": {
+          "revision": "1111111111111111111111111111111111111111",
+          "methodSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "outcome": "measured",
+          "artifactSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "value": 100
+        },
+        "candidate": {
+          "revision": "2222222222222222222222222222222222222222",
+          "methodSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "outcome": "measured",
+          "artifactSha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "value": 80
+        }
+      }
+    ]
+  }
+}

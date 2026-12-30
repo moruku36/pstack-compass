@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "baselineRevision": "1111111111111111111111111111111111111111",
+  "principles": [
+    {
+      "id": "no-regression",
+      "description": "The fixed acceptance control must pass",
+      "expected": true,
+      "methodSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "goals": [
+    {
+      "id": "latency",
+      "description": "Reduce measured p95 latency",
+      "unit": "ms",
+      "operator": "at_most",
+      "target": 80,
+      "minImprovement": 20,
+      "methodSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ]
+}

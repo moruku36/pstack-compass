@@ -1,10 +1,12 @@
-# pstack Compass
+# pstack Prism
 
 **English** | [日本語](README.ja.md)
 
+Formerly pstack Compass. Existing CLI and MCP identifiers remain compatible.
+
 Choose any of five stages—design, diagnosis, review, pre-PR and retrospective—and get **one next step** based on your checks.
 
-Compass summarizes what you report. It does not run tests, review code or approve changes.
+Prism organizes what you report. It does not run tests, review code or approve changes.
 
 ## Quick start
 
@@ -18,7 +20,7 @@ printf '%s\n' '{"language":"en","stages":[{"stage":"design","checks":{"goal":"pa
 
 The result is `repair` for `prepr → review`: the failed review takes priority over the unanswered design checks.
 
-If nothing failed, Compass points to the first unknown check (`inspect`). If every check is reported as passing, it returns `recorded` with no next item.
+If nothing failed, Prism points to the first unknown check (`inspect`). If every check is reported as passing, it returns `recorded` with no next item.
 
 <details>
 <summary>Use the JavaScript API</summary>
@@ -52,6 +54,17 @@ printf '%s\n' '{"playbook":"bug-fix","language":"en","checks":{"reproduce":"pass
 ```
 
 The second command returns `inspect` for `cause`.
+
+## Align goals, principles and measurements
+
+**Alignment v1.0.0** · Optional, source only. Compare reported measurements against a separately locked contract, without running tests or granting approval.
+
+```sh
+node bin/pstack-alignment --fingerprint < examples/alignment-contract.json
+node bin/pstack-alignment < examples/alignment.json
+```
+
+See the [alignment guide](docs/alignment.md) for the fictional example, contract and limits.
 
 ## Guides
 

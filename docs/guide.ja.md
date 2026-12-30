@@ -1,4 +1,4 @@
-# pstack Compass · 利用ガイド
+# pstack Prism · 利用ガイド
 
 [日本語README](../README.ja.md) · [English guide](guide.md)
 
@@ -32,7 +32,7 @@
 
 workflow v1.0.0 は現在ソースツリーでのみ利用でき、まだリリースされていません。バージョンは plugin/core 0.3.0、CLI/MCP 0.4.0、設定出力ツール 0.5.0 とは独立しており、これらに変更はありません。
 
-プロジェクト名を **pstack Compass** に変更しました。OpenClawの設定では、引き続きプラグインID `pstack-openclaw` を使ってください。
+プロジェクト名を **pstack Prism**（旧Compass）に変更しました。既存CLI・MCP識別子 `pstack-compass` とWorkflow APIは変更しません。OpenClawの設定では、引き続きプラグインID `pstack-openclaw` を使ってください。
 
 1 工程だけなら、以下の単体モジュールや任意の OpenClaw ツール `pstack_checklist` も使えます。ツールは既定で無効です。利用者が明示的に依頼したときだけ使います。
 
@@ -209,7 +209,7 @@ node bin/pstack-playbook --list ja
 
 **pstack本体との違い**
 
-- 文章は、本プロジェクトが日本語と英語で短くまとめ直したものです。詳しい規則はpstack本体を読んでください。Compassはpstackをインストールも実行もしません。
+- 文章は、本プロジェクトが日本語と英語で短くまとめ直したものです。詳しい規則はpstack本体を読んでください。Prismはpstackをインストールも実行もしません。
 - マージ、削除、PRの作成を伴う手順では、pstackが確認なしで進める場合でも、明示的な許可を求めます。
 - `uses` は本プロジェクトによる対応付けです。プレイブックが挙げるスキルに、`poteto-mode` の共通規則を加えています。
 - pstackのモデル設定、スクリプト、自動化パックのBennyは対象外です。
