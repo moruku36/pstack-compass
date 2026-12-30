@@ -179,6 +179,50 @@ printf '%s\n' '{"stage":"prepr","language":"en","checks":{"tests":"pass"},"detai
 
 `detail` を省くと従来の3項目です。`checks` と `detail` のキーの混在、余分なキー、未対応の言語、不正な状態、他工程での `detail` は拒否します。根拠がない項目は `unknown` にしてください。ツール自体はLeanの実行もコードの検査もしません。
 
+<a id="playbooks"></a>
+
+## pstackのプレイブック · v1.1.0（ソース版のみ）
+
+`bin/pstack-playbook` は、[pstack](https://github.com/cursor/plugins/tree/main/pstack) にある22のプレイブックそれぞれのチェックリストを示します。[pstack 0.15.51](https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack) に対応しています。
+
+```sh
+printf '%s\n' '{"playbook":"bug-fix","language":"ja","checks":{"reproduce":"pass","cause":"pass","fix":"pass","verify":"fail"}}' | node bin/pstack-playbook
+node bin/pstack-playbook --list ja
+```
+
+1つ目のコマンドは `verify` の `repair` を返します。`--list` は、全プレイブックと確認項目のキーに続けて、pstackの24の原則とその他のスキルを1行ずつ表示します。
+
+- **入力**：`playbook` は必須です。`language`（既定は `ja`、ほかに `en`）と `checks` は省略できます。状態の種類、省略した項目の扱い、判定の順序、入力の上限、終了コードは[複数工程の判定](#workflow)と同じです。エラーメッセージは `Invalid playbook.` です。
+- **条件付きの手順**：「〜なら」などの条件に当てはまらないと確かめた手順は、`pass` と申告してください。
+- **出力**：`version`、`upstream`（pstackのバージョンとコミット）、`language`、`playbook`、`title`、`items`、`gaps`、`kind`、`next`、`action`、`notice` です。各項目の `uses` は、その手順で読むpstackのスキルを示します。
+- **API**：`playbook.js` の `evaluatePlaybook(input)` と `listPstack(language)` は、同じ内容をオブジェクトで返します。
+
+**工程とプレイブックの対応**
+
+| 工程 | pstackのプレイブック | pstackのスキル |
+| --- | --- | --- |
+| `design` | `feature`、`refactoring`、`prototype`、`multi-phase-plan` | `architect`、`arena` |
+| `diagnosis` | `bug-fix`、`perf-issue`、`runtime-forensics`、`trace-forensics` | `how`、`why` |
+| `review` | `shipping`、`babysit` | `interrogate`、`blast-radius` |
+| `prepr` | `opening-a-pr` | `no-comments`、`technical-writing` |
+| `retro` | なし | `reflect`、`correct` |
+
+**pstack本体との違い**
+
+- 文章は、本プロジェクトが日本語と英語で短くまとめ直したものです。詳しい規則はpstack本体を読んでください。Compassはpstackをインストールも実行もしません。
+- マージ、削除、PRの作成を伴う手順では、pstackが確認なしで進める場合でも、明示的な許可を求めます。
+- `uses` は本プロジェクトによる対応付けです。プレイブックが挙げるスキルに、`poteto-mode` の共通規則を加えています。
+- pstackのモデル設定、スクリプト、自動化パックのBennyは対象外です。
+
+**新しいpstackに追従する**
+
+```sh
+git clone https://github.com/cursor/plugins.git ../plugins
+node tools/check-upstream.js ../plugins/pstack
+```
+
+pstackの各スキルとプレイブックを、`pstack-upstream.json` に記録したハッシュと比べます。終了コードは、変更がなければ 0、あれば 1、エラーなら 2 です。表示されたファイルを読んで `pstack.js` を直し、同じコマンドに `--update` を付けて新しい版を記録してください。プレイブック、原則、スキルのどれかが `pstack.js` から漏れていると、テストが失敗します。
+
 <a id="openclaw"></a>
 
 ## OpenClawでの使用例
@@ -241,7 +285,7 @@ IDは1〜64文字です。先頭は半角英小文字か数字、2文字目以�
 
 ## テスト
 
-ソースのルートで `node --test test.js test-v02.js test-v03.js test-v04.js test-v05.js test-v10.js` を実行します。workflow API と日英の使用例、CLI・MCP・設定表示コマンドの子プロセス、単体モジュール、模擬ホスト上のアダプターを使い、日英の出力、提供条件、特殊なパス、不正な入力の拒否などを確認します。実際のGatewayでの利用可否や、実際のClaude Code・Codexからの接続を保証する試験ではありません。
+ソースのルートで `node --test test.js test-v02.js test-v03.js test-v04.js test-v05.js test-v10.js test-v11.js test-evidence.js` を実行します。プレイブックのチェックリスト、上流との比較、根拠レポート、workflow API と日英の使用例、CLI・MCP・設定表示コマンドの子プロセス、単体モジュール、模擬ホスト上のアダプターを使い、日英の出力、提供条件、特殊なパス、不正な入力の拒否などを確認します。実際のGatewayでの利用可否や、実際のClaude Code・Codexからの接続を保証する試験ではありません。
 
 ## 開発構想
 
@@ -249,10 +293,12 @@ IDは1〜64文字です。先頭は半角英小文字か数字、2文字目以�
 - **v0.4**：ローカルCLIと標準入出力のMCPサーバー。
 - **v0.5**：Claude Code・Codexと連携するための設定表示。
 - **v1.0.0 · ソース版（未リリース）**：設計から振り返りまで任意の工程をまとめて評価する workflow API・CLI。
+- **v1.1.0 · ソース版（未リリース）**：pstack 0.15.51の22プレイブックに対応するチェックリストと、上流の変更の検出。
 
 ## 参考
 
 本ツールは非公式の独自実装です。
 
 - [OpenClaw: Building plugins](https://docs.openclaw.ai/plugins/building-plugins)
+- [pstack](https://github.com/cursor/plugins/tree/main/pstack)（Lauren Tan氏、MIT License）：v1.1.0のチェックリストは、このプレイブック、原則、スキルを要約したものです。提携関係はありません。
 - [openclaw-pstack](https://github.com/fuller-stack-dev/openclaw-pstack)：着想の参考にしました。提携関係はなく、コードは再利用していません。

@@ -42,8 +42,20 @@ This prints `inspect diagnosis isolate`.
 
 </details>
 
+## Check a pstack playbook
+
+**Playbook v1.1.0** covers the 22 playbooks, 24 principles and other skills in [pstack 0.15.51](https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack). Report the steps of one playbook and get the next one to work on, with the pstack skills to read for it.
+
+```sh
+node bin/pstack-playbook --list en
+printf '%s\n' '{"playbook":"bug-fix","language":"en","checks":{"reproduce":"pass"}}' | node bin/pstack-playbook
+```
+
+The second command returns `inspect` for `cause`.
+
 ## Guides
 
+- [pstack playbooks, and how to follow a newer pstack](docs/guide.md#playbooks)
 - [Stages, check keys and detailed pre-PR checks](docs/guide.md#checks)
 - [Workflow API, JSON and exit codes](docs/guide.md#workflow)
 - [Pre-PR evidence report with pytest and Lean results](docs/evidence.md)
@@ -60,4 +72,4 @@ This prints `inspect diagnosis isolate`.
 - **Kurotchi (OpenClaw)** coordinated development, reviewed test results, and prepared pull requests.
 - **OpenAI Codex** assisted with code review, verification, and documentation.
 
-An independent, unofficial implementation inspired by [openclaw-pstack](https://github.com/fuller-stack-dev/openclaw-pstack).
+An independent, unofficial implementation inspired by [openclaw-pstack](https://github.com/fuller-stack-dev/openclaw-pstack). The playbook checklists summarize [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan (MIT License).

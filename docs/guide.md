@@ -179,6 +179,50 @@ Only add `detail` when the user explicitly requests a detailed `prepr` checklist
 
 Omit `detail` for the original three checks. Do not mix the two sets of keys. Unknown fields, unsupported languages, invalid statuses and `detail` at other stages are rejected. Leave anything without evidence as `unknown`. The tool never runs Lean or inspects your code.
 
+<a id="playbooks"></a>
+
+## pstack playbooks · v1.1.0 (source checkout only)
+
+`bin/pstack-playbook` gives you a checklist for each of the 22 playbooks in [pstack](https://github.com/cursor/plugins/tree/main/pstack). It follows [pstack 0.15.51](https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack).
+
+```sh
+printf '%s\n' '{"playbook":"bug-fix","language":"en","checks":{"reproduce":"pass","cause":"pass","fix":"pass","verify":"fail"}}' | node bin/pstack-playbook
+node bin/pstack-playbook --list en
+```
+
+The first command returns `repair` for `verify`. `--list` prints every playbook with its check keys, then pstack's 24 principles and its other skills, each in one line.
+
+- **Input:** `playbook` is required. `language` (`ja` by default, or `en`) and `checks` are optional. Statuses, omitted checks, the decision rule, input limits and exit codes work as in the [workflow](#workflow). The error message is `Invalid playbook.`
+- **Conditional steps:** some steps contain an "if". When you have confirmed that such a step does not apply, report `pass`.
+- **Output:** `version`, `upstream` (the pstack version and commit), `language`, `playbook`, `title`, `items`, `gaps`, `kind`, `next`, `action` and `notice`. Each item lists the pstack skills to read for that step in `uses`.
+- **API:** `evaluatePlaybook(input)` and `listPstack(language)` in `playbook.js` return the same data as objects.
+
+**Which playbooks match a stage**
+
+| Stage | pstack playbooks | pstack skills |
+| --- | --- | --- |
+| `design` | `feature`, `refactoring`, `prototype`, `multi-phase-plan` | `architect`, `arena` |
+| `diagnosis` | `bug-fix`, `perf-issue`, `runtime-forensics`, `trace-forensics` | `how`, `why` |
+| `review` | `shipping`, `babysit` | `interrogate`, `blast-radius` |
+| `prepr` | `opening-a-pr` | `no-comments`, `technical-writing` |
+| `retro` | none | `reflect`, `correct` |
+
+**How this differs from pstack**
+
+- The text is our own short summary in Japanese and English. For the full rules, read pstack itself. Compass does not install or run it.
+- Steps that merge, delete or open a PR ask for explicit permission, even where pstack proceeds without asking.
+- `uses` is our mapping. It combines the skills a playbook names with the general rules in pstack's `poteto-mode`.
+- pstack's model settings, its scripts and the Benny automation pack are not covered.
+
+**Follow a newer pstack**
+
+```sh
+git clone https://github.com/cursor/plugins.git ../plugins
+node tools/check-upstream.js ../plugins/pstack
+```
+
+This compares each pstack skill and playbook with the hashes in `pstack-upstream.json`. It exits with 0 if nothing changed, 1 if something did and 2 on an error. Review each listed file, edit `pstack.js`, then run the same command with `--update` to record the new version. The tests fail if a playbook, principle or skill is missing from `pstack.js`.
+
 <a id="openclaw"></a>
 
 ## OpenClaw example
@@ -241,7 +285,7 @@ Set `plugins.entries.pstack-openclaw.config.enabled` to `false` to stop offering
 
 ## Tests
 
-Run `node --test test.js test-v02.js test-v03.js test-v04.js test-v05.js test-v10.js` from the repository root. The suites cover the workflow API and both sets of README workflow examples, CLI, MCP and configuration-printer subprocesses, the standalone module, the adapter with a mock host, both languages, access checks, special paths and invalid inputs. They do not establish availability on a live Gateway or a connection from a real Claude Code or Codex client.
+Run `node --test test.js test-v02.js test-v03.js test-v04.js test-v05.js test-v10.js test-v11.js test-evidence.js` from the repository root. The suites cover the playbook checklists, the upstream check, the evidence report, the workflow API and both sets of README workflow examples, CLI, MCP and configuration-printer subprocesses, the standalone module, the adapter with a mock host, both languages, access checks, special paths and invalid inputs. They do not establish availability on a live Gateway or a connection from a real Claude Code or Codex client.
 
 ## Roadmap
 
@@ -249,10 +293,12 @@ Run `node --test test.js test-v02.js test-v03.js test-v04.js test-v05.js test-v1
 - **v0.4:** local CLI and MCP stdio server.
 - **v0.5:** configuration output for connecting Claude Code and Codex.
 - **v1.0.0 · unreleased source:** workflow API and CLI to evaluate selected stages together, from design to retrospective.
+- **v1.1.0 · unreleased source:** checklists for the 22 playbooks in pstack 0.15.51, with a check for upstream changes.
 
 ## References
 
 This is an independent, unofficial implementation.
 
 - [OpenClaw: Building plugins](https://docs.openclaw.ai/plugins/building-plugins)
+- [pstack](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan (MIT License) is the source of the playbooks, principles and skills that the v1.1.0 checklists summarize. This project is not affiliated with it.
 - [openclaw-pstack](https://github.com/fuller-stack-dev/openclaw-pstack) provided inspiration only. This project is not affiliated with it and reuses none of its code.

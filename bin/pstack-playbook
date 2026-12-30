@@ -1,0 +1,57 @@
+#!/usr/bin/env node
+import { readJson, write } from "../json-stdin.js";
+import { VERSION, evaluatePlaybook, listPstack } from "../playbook.js";
+
+const HELP = `Usage:
+  node bin/pstack-playbook < playbook.json
+  node bin/pstack-playbook --list [ja|en]
+  node bin/pstack-playbook --version
+  node bin/pstack-playbook --help
+
+With no arguments, reads one JSON document from stdin (UTF-8, up to 65536 bytes)
+with playbook, checks and language, and prints the self-report result as JSON.
+It performs no step and approves nothing.
+
+  --list  print every playbook with its check keys, then the pstack
+          principles and skills (default language: ja)
+
+Exit status: 0 for a result (including repair), 2 for invalid use or input.
+`;
+
+const HEADINGS = {
+  ja: { playbooks: "プレイブック", principles: "原則", skills: "スキル" },
+  en: { playbooks: "Playbooks", principles: "Principles", skills: "Skills" },
+};
+
+function formatList({ upstream, language, playbooks, principles, skills }) {
+  const headings = HEADINGS[language];
+  const lines = [`pstack ${upstream.version} (${upstream.commit})`, "", `# ${headings.playbooks}`];
+  for (const { name, title, summary, steps } of playbooks) {
+    lines.push("", `${name} (${title}): ${summary}`);
+    for (const { key, label, uses } of steps) {
+      lines.push(`  ${key}: ${label}${uses.length > 0 ? ` [${uses.join(", ")}]` : ""}`);
+    }
+  }
+  lines.push("", `# ${headings.principles}`, "");
+  for (const { name, group, summary } of principles) lines.push(`principle-${name} (${group}): ${summary}`);
+  lines.push("", `# ${headings.skills}`, "");
+  for (const { name, summary } of skills) lines.push(`${name}: ${summary}`);
+  return `${lines.join("\n")}\n`;
+}
+
+async function respond(args) {
+  if (args.length === 0) return `${JSON.stringify(evaluatePlaybook(await readJson(process.stdin)))}\n`;
+  if (args[0] === "--list" && args.length <= 2) return formatList(listPstack(args[1]));
+  if (args.length === 1 && args[0] === "--version") return `${VERSION}\n`;
+  if (args.length === 1 && args[0] === "--help") return HELP;
+  throw new Error("unknown argument");
+}
+
+try {
+  await write(process.stdout, await respond(process.argv.slice(2)));
+} catch {
+  // stderr may be closed too; the exit status still reports the failure.
+  await write(process.stderr, "Invalid playbook.\n").catch(() => {});
+  // Exit now: the writer may still be holding stdin open.
+  process.exit(2);
+}
