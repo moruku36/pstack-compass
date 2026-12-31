@@ -285,7 +285,7 @@ Set `plugins.entries.pstack-openclaw.config.enabled` to `false` to stop offering
 
 ## Tests
 
-Run `node --test test.js test-v02.js test-v03.js test-v04.js test-v05.js test-v10.js test-v11.js test-evidence.js` from the repository root. The suites cover the playbook checklists, the upstream check, the evidence report, the workflow API and both sets of README workflow examples, CLI, MCP and configuration-printer subprocesses, the standalone module, the adapter with a mock host, both languages, access checks, special paths and invalid inputs. They do not establish availability on a live Gateway or a connection from a real Claude Code or Codex client.
+Run `node --test test*.js` from the repository root. The suites cover the playbook checklists, the upstream check, the evidence report, the workflow API and both sets of README workflow examples, CLI, MCP and configuration-printer subprocesses, the standalone module, the adapter with a mock host, both languages, access checks, special paths and invalid inputs. The suites also cover alignment and synthetic controls for fault detection and review judgment. They do not establish availability on a live Gateway or a connection from a real Claude Code or Codex client.
 
 ## Roadmap
 

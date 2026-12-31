@@ -72,7 +72,7 @@ See the [alignment guide](docs/alignment.md) for the fictional example, contract
 - [Stages, check keys and detailed pre-PR checks](docs/guide.md#checks)
 - [Workflow API, JSON and exit codes](docs/guide.md#workflow)
 - [Pre-PR evidence report with pytest and Lean results](docs/evidence.md)
-- [Evaluate process adherence and fault detection separately](docs/evaluation.md)
+- [Evaluate process, fault detection and review judgment separately](docs/evaluation.md)
 - [Single-stage CLI and MCP server](docs/guide.md#cli)
 - [Connect or disconnect Claude Code and Codex](docs/guide.md#clients)
 - [OpenClaw plugin setup](docs/guide.md#openclaw)

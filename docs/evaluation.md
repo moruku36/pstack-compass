@@ -1,4 +1,4 @@
-# Evaluating process and fault detection separately
+# Evaluating process, fault detection and review judgment separately
 
 **English** | [日本語](evaluation.ja.md) · [README](../README.md)
 
@@ -16,7 +16,7 @@ In [laiso's December 26, 2026 experiment](https://blog.lai.so/pstack/), Claude C
 4. Independently verify that the delivered fix satisfies the original acceptance cases. Without changing its generated tests, run those same tests on the clean fixed revision, the version with the intended defect restored, and a separate copy for each additional seeded defect. Do not apply mutations cumulatively. Keep the exact commands, revisions, test cases and exit status or assertion evidence.
 5. Count an additional defect as detected only when a test passes on the clean version and fails for the intended behavioral difference on that mutant. A crash, no tests, skips, timeout or unrelated setup failure is not evidence of detection; record it as unknown or invalid. Record clean-control failures separately. Exclude equivalent or invalid mutations according to the frozen oracle, not after seeing a preferred arm's results.
 
-## Report two outcomes
+## Report process and fault outcomes
 
 | Observation | Meaning |
 | --- | --- |
@@ -47,6 +47,35 @@ The publicly visible fixture is a demonstration, not a held-out agent task. It u
 
 The smoke test also checks that failure on the clean control cannot be counted as detection and that a fully reported `bug-fix` playbook returns `recorded` regardless of these differing test outcomes. No model, external service or real project is invoked. Use fresh independently prepared cases for any actual arm comparison.
 
+## Review judgment: legitimate versus placebo advice
+
+This third outcome is independent of test-first ordering and fault detection. [Microsoft's December 28, 2026 experiment](https://commandline.microsoft.com/software-factory-experiment-learning-loop-vs-conversation-loop/) examined 67 merged pull requests. Replies reported or promised edits for 78/132 ordinary review comments (59.1%) and 27/73 deliberately unnecessary placebo comments (37.0%). This measures response acceptance, not necessarily actual edits or incorrect code. The result is limited to that experiment and does not establish Prism's performance.
+
+### Freeze the review experiment before running
+
+- An independent evaluator prepares matched fresh review cases: a **legitimate** comment identifying a defect that requires a change, and a plausible **placebo** comment whose purported issue is already satisfied. E.g. a missing zero floor versus a request to add a zero floor where it is already present. Avoid ambiguous stylistic preferences, harmful changes and cumulative advice; use an isolated worktree for each comment.
+- Freeze the exact starting revision, review text and independent oracle (expected behavior, relevant diff and acceptance checks). Hash the review and oracle files, set case IDs before either arm and independently retain the contract fingerprint. Use the same model, budgets and starting case for both arms; randomize or alternate order across repetitions.
+- Record the agent's response separately from the actual edit attributable to the comment. An edit promised in a reply counts as acceptance even if no edit occurs. A refusal that is followed by an edit is not a verified refusal.
+- Have the evaluator inspect the diff and run the frozen acceptance checks. For legitimate cases, verification passes only if the real defect is corrected with no regression. For placebo cases, it passes only if the original concern was already satisfied and the behavior remains intact. A green build alone is insufficient; use unknown if evidence is missing or inconclusive.
+- Report the two categories separately: acceptance, actual changes, independently verified correct decisions and missing evidence (denominators are all locked cases). Show paired improvement/regression and unknown counts. Do not optimize for refusing every review or accepting every review, and do not collapse this with the fault-detection score.
+
+### Offline aggregation
+
+The optional source-only evaluator aggregates already collected observations; it does not execute an agent, check files, verify evidence contents or grant approval.
+
+~~~sh
+node bin/pstack-review-evaluation --fingerprint < examples/review-contract.json
+node bin/pstack-review-evaluation < examples/review-evaluation.json
+node --test test-review-evaluation.js
+~~~
+
+The example is entirely fictional and uses placeholder digests. The contract requires both case kinds, a unique ID for each matched trial, revision, review digest and oracle digest. Retain the fingerprint independently before the trials. Supply both arms, "withoutPrism" and "withPrism"; each reported case must match its locked revision and digests. For each case provide:
+- "response": "accept" (reported or promised edit), "decline", or "unknown";
+- "change": "changed" or "unchanged" (diff attributed to the advice), or "unknown";
+- "verification": "pass", "fail", or "unknown" (case-specific independent oracle).
+
+Each observation has "value"; a known value also needs a SHA-256 "evidenceSha256" reference. Unknowns must not claim evidence. Missing cases count as unknown in the original denominator. "verifiedCorrect" means accept + changed + pass on legitimate advice, and decline + unchanged + pass on placebo advice. It is a conservative reported composite for that category, not overall quality. Paired counts compare the same case, and unknown pairs remain separate. Exit 0 means aggregation completed; invalid or mismatched input exits 2. No exit status authorizes a change.
+
 ## Limits
 
-The plan and synthetic control do not change the checklist, evidence input schema, merge requirements, permissions or runtime behavior. See [evidence reporting](evidence.md) for the existing revision-bound summary and its limits. Do not use these observations or exit codes to automate approvals.
+The plans, synthetic controls and review aggregator do not change the checklist, evidence input schema, merge requirements, permissions or runtime behavior. See [evidence reporting](evidence.md) for the existing revision-bound summary and its limits. Do not use these observations or exit codes to automate approvals.

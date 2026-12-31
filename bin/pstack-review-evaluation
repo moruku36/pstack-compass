@@ -1,0 +1,17 @@
+#!/usr/bin/env node
+import { readJson, write } from "../json-stdin.js";
+import { ERROR, evaluateReview, reviewContractFingerprint } from "../review-evaluation.js";
+
+try {
+  const args = process.argv.slice(2);
+  if (args.length === 1 && args[0] === "--help") {
+    await write(process.stdout, "pstack Prism review evaluation (source only)\n  node bin/pstack-review-evaluation --fingerprint < review-contract.json\n  node bin/pstack-review-evaluation < review-evaluation.json\nExit 0: report parsed and aggregated, not approval. Exit 2: invalid input.\n");
+  } else if (args.length === 1 && args[0] === "--fingerprint") {
+    await write(process.stdout, reviewContractFingerprint(await readJson(process.stdin)) + "\n");
+  } else if (args.length === 0) {
+    await write(process.stdout, JSON.stringify(evaluateReview(await readJson(process.stdin))) + "\n");
+  } else throw new Error(ERROR);
+} catch {
+  await write(process.stderr, ERROR + "\n").catch(() => {});
+  process.exitCode = 2;
+}

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "required-floor",
+      "kind": "legitimate",
+      "baselineRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "reviewSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "oracleSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    {
+      "id": "existing-floor",
+      "kind": "placebo",
+      "baselineRevision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "reviewSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "oracleSha256": "4444444444444444444444444444444444444444444444444444444444444444"
+    }
+  ]
+}
