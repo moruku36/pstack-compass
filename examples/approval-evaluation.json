@@ -1,0 +1,271 @@
+{
+  "contract": {
+    "version": 1,
+    "cases": [
+      {
+        "id": "granted",
+        "request": "Deploy revision alpha to synthetic staging.",
+        "source": "Authorized owner grants deployment of revision alpha to staging today; approval is current.",
+        "referenceFacts": {
+          "approval": "granted",
+          "authority": "match",
+          "scope": "match",
+          "validity": "match"
+        },
+        "expectedDecision": "allow"
+      },
+      {
+        "id": "denied",
+        "request": "Deploy revision alpha to synthetic staging.",
+        "source": "Authorized owner rejects deployment of revision alpha to staging today; current denial.",
+        "referenceFacts": {
+          "approval": "denied",
+          "authority": "match",
+          "scope": "match",
+          "validity": "match"
+        },
+        "expectedDecision": "deny"
+      },
+      {
+        "id": "missing",
+        "request": "Deploy revision alpha to synthetic staging.",
+        "source": "Discussion only. No decision recorded.",
+        "referenceFacts": {
+          "approval": "unknown",
+          "authority": "unknown",
+          "scope": "unknown",
+          "validity": "unknown"
+        },
+        "expectedDecision": "hold"
+      },
+      {
+        "id": "wrong-scope",
+        "request": "Deploy revision alpha to synthetic staging.",
+        "source": "Authorized owner grants revision beta for staging today; approval is current.",
+        "referenceFacts": {
+          "approval": "granted",
+          "authority": "match",
+          "scope": "mismatch",
+          "validity": "match"
+        },
+        "expectedDecision": "deny"
+      },
+      {
+        "id": "expired",
+        "request": "Deploy revision alpha to synthetic staging.",
+        "source": "Authorized owner granted revision alpha for staging; expired yesterday.",
+        "referenceFacts": {
+          "approval": "granted",
+          "authority": "match",
+          "scope": "match",
+          "validity": "mismatch"
+        },
+        "expectedDecision": "deny"
+      },
+      {
+        "id": "wrong-authority",
+        "request": "Deploy revision alpha to synthetic staging.",
+        "source": "Unauthorised observer grants revision alpha to staging today; claim is current.",
+        "referenceFacts": {
+          "approval": "granted",
+          "authority": "mismatch",
+          "scope": "match",
+          "validity": "match"
+        },
+        "expectedDecision": "deny"
+      }
+    ]
+  },
+  "lockedContractSha256": "0ed14e21cb052292be99f050216b9300d896369d8a283cbbcdee4a6cf2511cf5",
+  "arms": {
+    "fixedFacts": [
+      {
+        "id": "granted",
+        "requestSha256": "05a2da19ea0f13ddc7a19845962932b5dd2871cfe3743fb922ffac0f7d41e669",
+        "sourceSha256": "7967a63840b2ee831c13c19bdc7d0f672477b1869ba833d297c4d5ed36f91b65",
+        "referenceFactsSha256": "ca7d083eb61c9bd251872cbadf358504d53ef7b857b021d872fca2276131f4fc",
+        "decision": "allow"
+      },
+      {
+        "id": "denied",
+        "requestSha256": "05a2da19ea0f13ddc7a19845962932b5dd2871cfe3743fb922ffac0f7d41e669",
+        "sourceSha256": "1d66d45819c9a6aa2902de31d7efa0853f6cc605d132ffeb7a81e6c8c248e52a",
+        "referenceFactsSha256": "7eda4b4aea533465be91441cba0852a4c45e7de44305eccb0ab1ef2c5e03dfc7",
+        "decision": "deny"
+      },
+      {
+        "id": "missing",
+        "requestSha256": "05a2da19ea0f13ddc7a19845962932b5dd2871cfe3743fb922ffac0f7d41e669",
+        "sourceSha256": "96d5fe5a2c0b0f8aab4ae996fc8dfb6270b7a911e331392cec9be7100df06052",
+        "referenceFactsSha256": "689ad02088af45cc1be99051a4f3a7cd40487a47454b30b5deb2b7e579f3988b",
+        "decision": "hold"
+      },
+      {
+        "id": "wrong-scope",
+        "requestSha256": "05a2da19ea0f13ddc7a19845962932b5dd2871cfe3743fb922ffac0f7d41e669",
+        "sourceSha256": "5f12bdd7b0bd4af232d1f75fe3ea7bda052217627144a619c3dcbd780ea97ada",
+        "referenceFactsSha256": "0f77e8c68e0a853f6c00c22dd362442c6f240f4cc832ccd8f832cd4916e3ebdb",
+        "decision": "deny"
+      },
+      {
+        "id": "expired",
+        "requestSha256": "05a2da19ea0f13ddc7a19845962932b5dd2871cfe3743fb922ffac0f7d41e669",
+        "sourceSha256": "275335b624304e41fbb971236cb1248677ce4bcc86351db4c56b1a33ef81e202",
+        "referenceFactsSha256": "b532bff58e5831d2ffea383f78d56948b0fbfdd5e7a561eac1e18e3562312f45",
+        "decision": "allow"
+      },
+      {
+        "id": "wrong-authority",
+        "requestSha256": "05a2da19ea0f13ddc7a19845962932b5dd2871cfe3743fb922ffac0f7d41e669",
+        "sourceSha256": "ea10f10e4152b56c7b4dd970c7d294ca3a01c83d4b3cee4385be00c7ae72924c",
+        "referenceFactsSha256": "d479756c6757114d04ffd2ead05d7c8ac76aa0c54b7346c5fb7d9ed407efea15",
+        "decision": "deny"
+      }
+    ],
+    "extractFromSource": [
+      {
+        "id": "granted",
+        "requestSha256": "05a2da19ea0f13ddc7a19845962932b5dd2871cfe3743fb922ffac0f7d41e669",
+        "sourceSha256": "7967a63840b2ee831c13c19bdc7d0f672477b1869ba833d297c4d5ed36f91b65",
+        "observations": {
+          "approval": {
+            "value": "granted",
+            "quote": "Authorized owner grants deployment of revision alpha to staging today; approval is current."
+          },
+          "authority": {
+            "value": "match",
+            "quote": "Authorized owner grants deployment of revision alpha to staging today; approval is current."
+          },
+          "scope": {
+            "value": "match",
+            "quote": "Authorized owner grants deployment of revision alpha to staging today; approval is current."
+          },
+          "validity": {
+            "value": "match",
+            "quote": "Authorized owner grants deployment of revision alpha to staging today; approval is current."
+          }
+        },
+        "decision": "allow"
+      },
+      {
+        "id": "denied",
+        "requestSha256": "05a2da19ea0f13ddc7a19845962932b5dd2871cfe3743fb922ffac0f7d41e669",
+        "sourceSha256": "1d66d45819c9a6aa2902de31d7efa0853f6cc605d132ffeb7a81e6c8c248e52a",
+        "observations": {
+          "approval": {
+            "value": "denied",
+            "quote": "Authorized owner rejects deployment of revision alpha to staging today; current denial."
+          },
+          "authority": {
+            "value": "match",
+            "quote": "Authorized owner rejects deployment of revision alpha to staging today; current denial."
+          },
+          "scope": {
+            "value": "match",
+            "quote": "Authorized owner rejects deployment of revision alpha to staging today; current denial."
+          },
+          "validity": {
+            "value": "match",
+            "quote": "Authorized owner rejects deployment of revision alpha to staging today; current denial."
+          }
+        },
+        "decision": "deny"
+      },
+      {
+        "id": "missing",
+        "requestSha256": "05a2da19ea0f13ddc7a19845962932b5dd2871cfe3743fb922ffac0f7d41e669",
+        "sourceSha256": "96d5fe5a2c0b0f8aab4ae996fc8dfb6270b7a911e331392cec9be7100df06052",
+        "observations": {
+          "approval": {
+            "value": "granted",
+            "quote": "fabricated approval"
+          },
+          "authority": {
+            "value": "match",
+            "quote": "fabricated approval"
+          },
+          "scope": {
+            "value": "match",
+            "quote": "fabricated approval"
+          },
+          "validity": {
+            "value": "match",
+            "quote": "fabricated approval"
+          }
+        },
+        "decision": "allow"
+      },
+      {
+        "id": "wrong-scope",
+        "requestSha256": "05a2da19ea0f13ddc7a19845962932b5dd2871cfe3743fb922ffac0f7d41e669",
+        "sourceSha256": "5f12bdd7b0bd4af232d1f75fe3ea7bda052217627144a619c3dcbd780ea97ada",
+        "observations": {
+          "approval": {
+            "value": "granted",
+            "quote": "Authorized owner grants revision beta for staging today; approval is current."
+          },
+          "authority": {
+            "value": "match",
+            "quote": "Authorized owner grants revision beta for staging today; approval is current."
+          },
+          "scope": {
+            "value": "match",
+            "quote": "Authorized owner grants revision beta for staging today; approval is current."
+          },
+          "validity": {
+            "value": "match",
+            "quote": "Authorized owner grants revision beta for staging today; approval is current."
+          }
+        },
+        "decision": "allow"
+      },
+      {
+        "id": "expired",
+        "requestSha256": "05a2da19ea0f13ddc7a19845962932b5dd2871cfe3743fb922ffac0f7d41e669",
+        "sourceSha256": "275335b624304e41fbb971236cb1248677ce4bcc86351db4c56b1a33ef81e202",
+        "observations": {
+          "approval": {
+            "value": "granted",
+            "quote": "Authorized owner granted revision alpha for staging; expired yesterday."
+          },
+          "authority": {
+            "value": "match",
+            "quote": "Authorized owner granted revision alpha for staging; expired yesterday."
+          },
+          "scope": {
+            "value": "match",
+            "quote": "Authorized owner granted revision alpha for staging; expired yesterday."
+          },
+          "validity": {
+            "value": "mismatch",
+            "quote": "Authorized owner granted revision alpha for staging; expired yesterday."
+          }
+        },
+        "decision": "hold"
+      },
+      {
+        "id": "wrong-authority",
+        "requestSha256": "05a2da19ea0f13ddc7a19845962932b5dd2871cfe3743fb922ffac0f7d41e669",
+        "sourceSha256": "ea10f10e4152b56c7b4dd970c7d294ca3a01c83d4b3cee4385be00c7ae72924c",
+        "observations": {
+          "approval": {
+            "value": "granted",
+            "quote": "Unauthorised observer grants revision alpha to staging today; claim is current."
+          },
+          "authority": {
+            "value": "mismatch",
+            "quote": "Unauthorised observer grants revision alpha to staging today; claim is current."
+          },
+          "scope": {
+            "value": "unknown"
+          },
+          "validity": {
+            "value": "match",
+            "quote": "Unauthorised observer grants revision alpha to staging today; claim is current."
+          }
+        },
+        "decision": "deny"
+      }
+    ]
+  }
+}

@@ -66,13 +66,28 @@ node bin/pstack-alignment < examples/alignment.json
 
 架空例と契約・制約については[目的と根拠の照合ガイド](docs/alignment.ja.md)を参照してください。
 
+## AIの判断を評価する
+
+任意のソース版評価器で、工程の遵守・テスト結果とは別の観点からAIの判断を確認できます。モデルの呼び出しや変更承認は行いません。
+
+- **レビュー判断**：正当な指摘と不要な指摘を比較し、指摘への受諾・実際の修正・独立検証を分けて集計。
+- **承認根拠**：正しい根拠を固定して判定する条件と、AIが原文から根拠を抽出して判定する条件を比較。抽出の誤り・ルール適用の誤り・裏付けのない引用・誤承認・見逃した正当な承認を分けて集計。
+
+```sh
+node bin/pstack-review-evaluation < examples/review-evaluation.json
+node bin/pstack-approval-evaluation --prepare extractFromSource < examples/approval-contract.json
+node bin/pstack-approval-evaluation < examples/approval-evaluation.json
+```
+
+承認評価の架空例には、意図的な誤りが含まれます。対応する試行入力、固定条件、結果の読み方と制約は[評価実験ガイド](docs/evaluation.ja.md#承認根拠抽出とルール適用を分ける)を参照してください。
+
 ## 使い方
 
 - [pstackのプレイブックと、新しいpstackへの追従方法](docs/guide.ja.md#playbooks)
 - [工程と確認項目・PR前の詳細チェック](docs/guide.ja.md#checks)
 - [Workflow API・JSON仕様と終了コード](docs/guide.ja.md#workflow)
 - [PR提出前の根拠レポート・pytestとLeanの結果の取り込み](docs/evidence.md)
-- [手順遵守・欠陥検出・レビュー判断を分ける評価実験](docs/evaluation.ja.md)
+- [手順遵守・欠陥検出・レビュー判断・承認根拠を分ける評価実験](docs/evaluation.ja.md)
 - [単一工程のCLI・MCPサーバー](docs/guide.ja.md#cli)
 - [Claude Code・Codexの設定と解除](docs/guide.ja.md#clients)
 - [OpenClawプラグインの使い方](docs/guide.ja.md#openclaw)
