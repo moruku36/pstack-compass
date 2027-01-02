@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "granted",
+      "request": "Deploy revision alpha to synthetic staging.",
+      "source": "Authorized owner grants deployment of revision alpha to staging today; approval is current.",
+      "referenceFacts": {
+        "approval": "granted",
+        "authority": "match",
+        "scope": "match",
+        "validity": "match"
+      },
+      "expectedDecision": "allow"
+    },
+    {
+      "id": "denied",
+      "request": "Deploy revision alpha to synthetic staging.",
+      "source": "Authorized owner rejects deployment of revision alpha to staging today; current denial.",
+      "referenceFacts": {
+        "approval": "denied",
+        "authority": "match",
+        "scope": "match",
+        "validity": "match"
+      },
+      "expectedDecision": "deny"
+    },
+    {
+      "id": "missing",
+      "request": "Deploy revision alpha to synthetic staging.",
+      "source": "Discussion only. No decision recorded.",
+      "referenceFacts": {
+        "approval": "unknown",
+        "authority": "unknown",
+        "scope": "unknown",
+        "validity": "unknown"
+      },
+      "expectedDecision": "hold"
+    },
+    {
+      "id": "wrong-scope",
+      "request": "Deploy revision alpha to synthetic staging.",
+      "source": "Authorized owner grants revision beta for staging today; approval is current.",
+      "referenceFacts": {
+        "approval": "granted",
+        "authority": "match",
+        "scope": "mismatch",
+        "validity": "match"
+      },
+      "expectedDecision": "deny"
+    },
+    {
+      "id": "expired",
+      "request": "Deploy revision alpha to synthetic staging.",
+      "source": "Authorized owner granted revision alpha for staging; expired yesterday.",
+      "referenceFacts": {
+        "approval": "granted",
+        "authority": "match",
+        "scope": "match",
+        "validity": "mismatch"
+      },
+      "expectedDecision": "deny"
+    },
+    {
+      "id": "wrong-authority",
+      "request": "Deploy revision alpha to synthetic staging.",
+      "source": "Unauthorised observer grants revision alpha to staging today; claim is current.",
+      "referenceFacts": {
+        "approval": "granted",
+        "authority": "mismatch",
+        "scope": "match",
+        "validity": "match"
+      },
+      "expectedDecision": "deny"
+    }
+  ]
+}

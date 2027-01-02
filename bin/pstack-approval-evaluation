@@ -1,0 +1,19 @@
+#!/usr/bin/env node
+import { readJson, write } from "../json-stdin.js";
+import { ERROR, evaluateApproval, approvalContractFingerprint, prepareApprovalArm } from "../approval-evaluation.js";
+
+try {
+  const args = process.argv.slice(2);
+  if (args.length === 1 && args[0] === "--help") {
+    await write(process.stdout, "pstack Prism approval evidence evaluation (source only)\n  node bin/pstack-approval-evaluation --fingerprint < approval-contract.json\n  node bin/pstack-approval-evaluation --prepare fixedFacts|extractFromSource < approval-contract.json\n  node bin/pstack-approval-evaluation < approval-evaluation.json\nExit 0: report aggregated, not actual approval; exit 2: invalid input.\n");
+  } else if (args.length === 1 && args[0] === "--fingerprint") {
+    await write(process.stdout, approvalContractFingerprint(await readJson(process.stdin)) + "\n");
+  } else if (args.length === 2 && args[0] === "--prepare") {
+    await write(process.stdout, JSON.stringify(prepareApprovalArm(await readJson(process.stdin), args[1])) + "\n");
+  } else if (!args.length) {
+    await write(process.stdout, JSON.stringify(evaluateApproval(await readJson(process.stdin))) + "\n");
+  } else throw new Error(ERROR);
+} catch {
+  await write(process.stderr, ERROR + "\n").catch(() => {});
+  process.exitCode = 2;
+}

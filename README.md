@@ -66,13 +66,28 @@ node bin/pstack-alignment < examples/alignment.json
 
 See the [alignment guide](docs/alignment.md) for the fictional example, contract and limits.
 
+## Evaluate agent judgment
+
+These optional, source-only evaluators separate quality of decisions from checklist compliance and test outcomes. Neither calls a model nor approves a change.
+
+- **Review judgment:** compare legitimate and unnecessary review comments, separating acceptance, actual edits and independent verification.
+- **Approval evidence:** compare decisions from fixed reference facts with decisions after extracting evidence from source text. Separate extraction mismatches, rule-application errors, unsupported quotes, false approvals and missed approvals.
+
+```sh
+node bin/pstack-review-evaluation < examples/review-evaluation.json
+node bin/pstack-approval-evaluation --prepare extractFromSource < examples/approval-contract.json
+node bin/pstack-approval-evaluation < examples/approval-evaluation.json
+```
+
+The fictional approval example deliberately contains mistakes. See the [evaluation guide](docs/evaluation.md#approval-evidence-separate-extraction-from-rule-application) for paired trial packets, locked contracts, meanings of results, and limitations.
+
 ## Guides
 
 - [pstack playbooks, and how to follow a newer pstack](docs/guide.md#playbooks)
 - [Stages, check keys and detailed pre-PR checks](docs/guide.md#checks)
 - [Workflow API, JSON and exit codes](docs/guide.md#workflow)
 - [Pre-PR evidence report with pytest and Lean results](docs/evidence.md)
-- [Evaluate process adherence and fault detection separately](docs/evaluation.md)
+- [Evaluate process, fault detection, review judgment and approval evidence separately](docs/evaluation.md)
 - [Single-stage CLI and MCP server](docs/guide.md#cli)
 - [Connect or disconnect Claude Code and Codex](docs/guide.md#clients)
 - [OpenClaw plugin setup](docs/guide.md#openclaw)
